@@ -1,0 +1,30 @@
+# Configuracion del experimento base de Double Q-learning.
+# MISMAS condiciones que configs/qlearning.yaml (entorno, hiperparametros, manos y semillas),
+# para que la comparacion entre los dos metodos sea justa. Solo cambia el metodo.
+# Ejecutar con:  python scripts/entrenar.py configs/double_qlearning.yaml
+
+nombre: double_qlearning_base
+metodo: double_qlearning
+
+entorno:
+  n_barajas: 4
+  penetracion: 0.75
+  apuestas: [1, 2, 4, 8, 16, 32]
+  limites_contador: [-1, 0, 1, 2, 3, 4, 5]
+  pago_natural: 1.5
+
+agente:
+  alpha: 0.01
+  gamma: 1.0
+  epsilon_max: 1.0
+  epsilon_min: 0.01
+  epsilon_percentage: 0.5
+
+entrenamiento:
+  manos: 3000000
+  tam_bloque: 100000
+
+evaluacion:
+  manos: 1000000
+
+semillas: [0, 1, 2, 3, 4]

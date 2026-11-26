@@ -1,0 +1,28 @@
+# Prueba rapida: pocas manos para comprobar que todo funciona (los resultados NO son fiables).
+# Ejecutar con:  python scripts/entrenar.py configs/prueba_rapida.yaml
+
+nombre: prueba_rapida
+metodo: qlearning        # cambia a double_qlearning para probar el otro metodo
+
+entorno:
+  n_barajas: 4
+  penetracion: 0.75
+  apuestas: [1, 2, 4, 8, 16, 32]
+  limites_contador: [-1, 0, 1, 2, 3, 4, 5]
+  pago_natural: 1.5
+
+agente:
+  alpha: 0.01
+  gamma: 1.0
+  epsilon_max: 1.0
+  epsilon_min: 0.01
+  epsilon_percentage: 0.5
+
+entrenamiento:
+  manos: 200000
+  tam_bloque: 20000
+
+evaluacion:
+  manos: 100000
+
+semillas: [0, 1, 2]

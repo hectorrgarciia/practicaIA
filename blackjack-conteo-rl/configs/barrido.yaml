@@ -1,0 +1,21 @@
+# Barrido de hiperparametros (requisito minimo 4 de la guia: 2 hiperparametros x 5 valores).
+# Como lunar_lander_train_opt.py de la practica 7 (alfa x gamma), aqui: alfa x numero de intervalos.
+# Ejecutar con:  python scripts/barrido.py configs/barrido.yaml
+#
+# Coste: 2 metodos x 5 alfas x 5 intervalos x 3 semillas = 150 entrenamientos.
+# En paralelo con todos los nucleos, del orden de 15-30 minutos en un i7 de 13a generacion.
+
+nombre: barrido
+config_base: configs/qlearning.yaml     # entorno y resto de hiperparametros se toman de aqui
+
+metodos: [qlearning, double_qlearning]
+alphas: [0.001, 0.003, 0.01, 0.03, 0.1]
+n_intervalos: [4, 6, 8, 10, 12]          # intervalos del contador real (8 = el valor por defecto)
+semillas: [0, 1, 2]                      # repeticiones por casilla (repetitions en la practica)
+
+# Algo menos de manos que en el experimento principal para que el barrido sea asumible
+entrenamiento:
+  manos: 2000000
+  tam_bloque: 100000
+evaluacion:
+  manos: 500000

@@ -1,0 +1,60 @@
+{
+  "nombre": "prueba_rapida",
+  "semillas": [
+    {
+      "semilla": 0,
+      "evaluacion_media": -0.11741,
+      "evaluacion_desviacion": 1.4444254539089236,
+      "evaluacion_ic95": 0.008952641715562528,
+      "apuesta_por_intervalo": [
+        1,
+        2,
+        1,
+        1,
+        1,
+        2,
+        2,
+        1
+      ],
+      "tiempo_entrenamiento_s": 4.4
+    },
+    {
+      "semilla": 1,
+      "evaluacion_media": -0.12735,
+      "evaluacion_desviacion": 1.596291632973123,
+      "evaluacion_ic95": 0.009893918045326631,
+      "apuesta_por_intervalo": [
+        1,
+        1,
+        2,
+        1,
+        2,
+        1,
+        1,
+        1
+      ],
+      "tiempo_entrenamiento_s": 4.4
+    },
+    {
+      "semilla": 2,
+      "evaluacion_media": -0.338595,
+      "evaluacion_desviacion": 3.3013725821202007,
+      "evaluacion_ic95": 0.02046211925808897,
+      "apuesta_por_intervalo": [
+        4,
+        2,
+        2,
+        1,
+        4,
+        1,
+        1,
+        1
+      ],
+      "tiempo_entrenamiento_s": 4.4
+    }
+  ],
+  "media_entre_semillas": -0.19445166666666666,
+  "desviacion_entre_semillas": 0.1249306860156196,
+  "tiempo_total_s": 6.4,
+  "hardware": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel | 16 nucleos logicos | Windows 11"
+}
