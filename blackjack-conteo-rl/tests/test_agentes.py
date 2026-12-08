@@ -89,9 +89,9 @@ def test_misma_semilla_mismo_agente():
 def test_guardar_y_leer_modelo(tmp_path, clase):
     ag = clase(entorno(), {"semilla": 2})
     ag.entrenar(200, tam_bloque=100, mostrar_barra=False)
-    ag.guardar_modelo(tmp_path / "q.npy")
+    ag.guardar_modelo(tmp_path / "q.npz")
     otro = clase(entorno())
-    otro.leer_modelo(tmp_path / "q.npy")
+    otro.leer_modelo(tmp_path / "q.npz")
     # allclose y no array_equal: en Double Q la suma se acumula paso a paso y al leer
     # se recalcula como QA + QB, lo que difiere en errores de redondeo (~1e-16)
     assert np.allclose(otro.tabla_q, ag.tabla_q)

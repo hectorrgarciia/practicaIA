@@ -55,7 +55,6 @@ def metricas(partida: dict) -> dict:
         "manos": n,
         "ganancia_media": float(r.mean()),  # unidades por mano
         "desviacion": float(r.std()),
-        "ic95": float(1.96 * r.std() / np.sqrt(n)),
         "ganancia_por_100_apostadas": float(100 * r.sum() / apuestas.sum()),
         "tasa_victorias": float(np.mean(r > 0)),  # % de manos ganadas ("tasa de exito")
         "tasa_empates": float(np.mean(r == 0)),

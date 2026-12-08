@@ -143,10 +143,13 @@ class QLearning:
         return np.argmax(self.tabla_q[FASE_APUESTA, 0, 0, 0, :, 0, 0, : self.n_apuestas], axis=1)
 
     def guardar_modelo(self, ruta) -> None:
-        np.save(ruta, self.tabla_q)
+        """Guarda la tabla Q comprimida (.npz). Casi todas sus casillas son 0 (estados que no
+        existen), asi que comprimida ocupa muy poco y se puede subir al repositorio."""
+        np.savez_compressed(ruta, tabla_q=self.tabla_q)
 
     def leer_modelo(self, ruta) -> None:
-        self.tabla_q = np.load(ruta)
+        with np.load(ruta) as datos:
+            self.tabla_q = datos["tabla_q"]
 
 
 class DoubleQLearning(QLearning):
@@ -191,10 +194,11 @@ class DoubleQLearning(QLearning):
         self.tabla_q[casilla] += correccion
 
     def guardar_modelo(self, ruta) -> None:
-        np.save(ruta, np.stack([self.qa, self.qb]))  # un solo archivo con las dos tablas
+        np.savez_compressed(ruta, qa=self.qa, qb=self.qb)  # un solo archivo con las dos tablas
 
     def leer_modelo(self, ruta) -> None:
-        self.qa, self.qb = np.load(ruta)
+        with np.load(ruta) as datos:
+            self.qa, self.qb = datos["qa"], datos["qb"]
         self.tabla_q = self.qa + self.qb
 
 

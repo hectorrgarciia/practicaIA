@@ -92,7 +92,7 @@ def main():
         for (metodo, i, j), resultado in pool.imap_unordered(_tarea, tareas):
             resultados_casilla[(metodo, i, j)].append(resultado["evaluacion_media"])
             filas_csv.append([metodo, alphas[i], intervalos[j], resultado["semilla"], resultado["evaluacion_media"],
-                              resultado["evaluacion_ic95"], resultado["tiempo_entrenamiento_s"],
+                              resultado["evaluacion_desviacion"], resultado["tiempo_entrenamiento_s"],
                               " ".join(map(str, resultado["apuesta_por_intervalo"]))])
             pbar.update(1)
     pbar.close()
@@ -100,7 +100,7 @@ def main():
     filas_csv.sort(key=lambda fila: (fila[0], fila[1], fila[2], fila[3]))
     with open(carpeta / "barrido.csv", "w", newline="") as f:
         escritor = csv.writer(f)
-        escritor.writerow(["metodo", "alpha", "n_intervalos", "semilla", "evaluacion_media", "evaluacion_ic95",
+        escritor.writerow(["metodo", "alpha", "n_intervalos", "semilla", "evaluacion_media", "evaluacion_desviacion",
                            "tiempo_entrenamiento_s", "apuesta_por_intervalo"])
         escritor.writerows(filas_csv)
 

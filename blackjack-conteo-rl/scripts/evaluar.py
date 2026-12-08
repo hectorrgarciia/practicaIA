@@ -51,7 +51,7 @@ def _tarea(args):
     entorno.reset(seed=semilla_eval)
     if tipo == "agente":
         jugador = METODOS[config.get("metodo", "qlearning")](entorno=entorno, params=config["agente"])
-        jugador.leer_modelo(RAIZ / "resultados" / clave / f"semilla_{semilla_agente}" / "q.npy")
+        jugador.leer_modelo(RAIZ / "resultados" / clave / f"semilla_{semilla_agente}" / "q.npz")
     else:
         jugador = BASELINES[clave][1](semilla_eval)
     partida = jugar(jugador.politica, entorno, manos, mostrar_barra=False)
@@ -95,7 +95,7 @@ def main():
             filas.append(resultado)
 
     columnas = ["jugador", "tipo", "semilla_agente", "semilla_evaluacion", "manos", "ganancia_media", "desviacion",
-                "ic95", "ganancia_por_100_apostadas", "tasa_victorias", "tasa_empates", "tasa_derrotas",
+                "ganancia_por_100_apostadas", "tasa_victorias", "tasa_empates", "tasa_derrotas",
                 "apuesta_media", "peor_racha"]
     filas.sort(key=lambda f: (f["tipo"], f["jugador"], f["semilla_evaluacion"]))
     with open(carpeta / "metricas_por_semilla.csv", "w", newline="", encoding="utf-8") as f:

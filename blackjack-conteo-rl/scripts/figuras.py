@@ -50,7 +50,7 @@ def cargar_agentes(nombre):
     entorno = BlackjackConteoEnv(**config["entorno"])
     agentes = []
     for s in config["semillas"]:
-        ruta = RAIZ / "resultados" / nombre / f"semilla_{s}" / "q.npy"
+        ruta = RAIZ / "resultados" / nombre / f"semilla_{s}" / "q.npz"
         if ruta.exists():
             agente = METODOS[config.get("metodo", "qlearning")](entorno=entorno, params=config["agente"])
             agente.leer_modelo(ruta)

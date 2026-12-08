@@ -10,7 +10,7 @@ Uso (desde la raiz del proyecto):
 Que se guarda en resultados/<nombre>/:
     config.yaml                  copia de la configuracion usada
     semilla_<s>/curva.csv        curva de aprendizaje (recompensa media por bloque y epsilon)
-    semilla_<s>/q.npy            la tabla Q aprendida
+    semilla_<s>/q.npz            la tabla Q aprendida (comprimida)
     resumen.json                 evaluacion voraz de cada semilla y la media de todas
 
 Las semillas se entrenan en paralelo (una por nucleo del procesador).
@@ -69,7 +69,7 @@ def entrenar_y_evaluar(config, semilla, carpeta=None, posicion=0, mostrar_barra=
             escritor.writerow(["manos", "recompensa_media", "epsilon"])
             for i, (recompensa, epsilon) in enumerate(zip(curva, epsilons)):
                 escritor.writerow([(i + 1) * tam_bloque, recompensa, epsilon])
-        agente.guardar_modelo(carpeta / "q.npy")
+        agente.guardar_modelo(carpeta / "q.npz")
 
     # 2) Evaluar en modo voraz con OTRO zapato (semilla distinta) y sin aprender
     entorno_eval = BlackjackConteoEnv(**config["entorno"])
@@ -82,7 +82,6 @@ def entrenar_y_evaluar(config, semilla, carpeta=None, posicion=0, mostrar_barra=
         "semilla": semilla,
         "evaluacion_media": float(recompensas.mean()),
         "evaluacion_desviacion": float(recompensas.std()),
-        "evaluacion_ic95": float(1.96 * recompensas.std() / np.sqrt(len(recompensas))),
         "apuesta_por_intervalo": [entorno.apuestas[i] for i in agente.politica_apuesta()],
         "tiempo_entrenamiento_s": round(tiempo_entrenamiento, 1),
     }
@@ -137,9 +136,9 @@ def main():
     with open(carpeta / "resumen.json", "w", encoding="utf-8") as f:
         json.dump(resumen, f, indent=2, ensure_ascii=False)
 
-    print(f"{'semilla':>8} {'ganancia/mano (voraz)':>24}   apuesta por intervalo del contador")
+    print(f"{'semilla':>8} {'ganancia/mano (media ± desv. tipica)':>36}   apuesta por intervalo del contador")
     for r in resultados:
-        print(f"{r['semilla']:>8} {r['evaluacion_media']:>+15.4f} +- {r['evaluacion_ic95']:.4f}   {r['apuesta_por_intervalo']}")
+        print(f"{r['semilla']:>8} {r['evaluacion_media']:>+15.4f} ± {r['evaluacion_desviacion']:.3f}   {r['apuesta_por_intervalo']}")
     print(f"\nMedia entre semillas: {resumen['media_entre_semillas']:+.4f} "
           f"(desviacion {resumen['desviacion_entre_semillas']:.4f}) | tiempo total {tiempo_total:.0f} s")
     print(f"Resultados guardados en {carpeta}")

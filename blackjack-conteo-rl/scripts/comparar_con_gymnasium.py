@@ -55,8 +55,7 @@ def jugar_nuestro(n_barajas, pago_natural=1.5):
 
 
 def resumen(nombre, r, t):
-    error = 1.96 * r.std() / np.sqrt(len(r))  # intervalo de confianza del 95 %
-    print(f"{nombre:<45} media = {r.mean():+.4f} +/- {error:.4f}   ({t:.1f} s)")
+    print(f"{nombre:<45} media = {r.mean():+.4f} (desv. tipica {r.std():.3f})   ({t:.1f} s)")
 
 
 if __name__ == "__main__":
