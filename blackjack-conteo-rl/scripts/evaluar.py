@@ -81,7 +81,12 @@ def main():
         info_agentes[exp["etiqueta"]] = (exp["nombre"], config)
         for semilla_agente, semilla_eval in zip(semillas, semillas_eval):
             tareas.append(("agente", exp["nombre"], exp["etiqueta"], config, semilla_agente, semilla_eval, manos))
-    config_baselines = leer_config_experimento(cfg["entorno_baselines"])
+    # Entorno de los baselines: un YAML de configs/ o la carpeta de un experimento ya entrenado
+    if str(cfg["entorno_baselines"]).endswith(".yaml"):
+        with open(RAIZ / cfg["entorno_baselines"], encoding="utf-8") as f:
+            config_baselines = yaml.safe_load(f)
+    else:
+        config_baselines = leer_config_experimento(cfg["entorno_baselines"])
     for clave in cfg["baselines"]:
         for semilla_eval in semillas_eval:
             tareas.append(("baseline", clave, BASELINES[clave][0], config_baselines, None, semilla_eval, manos))

@@ -51,6 +51,10 @@ class QLearning:
         self.epsilon_max = params.get("epsilon_max", 1.0)
         self.epsilon_min = params.get("epsilon_min", 0.01)
         self.epsilon_percentage = params.get("epsilon_percentage", 0.5)  # % de manos hasta epsilon_min
+        # SOLO PARA LA PRUEBA de alfa decreciente (no visto en clase; ver DECISIONES.md).
+        # Si no se da alpha_min, alfa es fijo, como en las practicas.
+        self.alpha_min = params.get("alpha_min", None)
+        self.alpha_percentage = params.get("alpha_percentage", self.epsilon_percentage)
 
         # Generador aleatorio propio, con semilla -> experimentos reproducibles
         self.rng = np.random.default_rng(params.get("semilla", 0))
@@ -91,6 +95,11 @@ class QLearning:
         epsilon_greedy = EpsilonGreedyGeom(epsilon_max=self.epsilon_max, epsilon_min=self.epsilon_min,
                                            total_episodes=total_manos,
                                            percentage_target=self.epsilon_percentage, rng=self.rng)
+        # Alfa decreciente (solo si la configuracion da alpha_min): mismo decaimiento geometrico
+        # que epsilon, de alpha a alpha_min en alpha_percentage del entrenamiento.
+        decaimiento_alpha = 1.0
+        if self.alpha_min is not None:
+            decaimiento_alpha = (self.alpha_min / self.alpha) ** (1.0 / max(1.0, self.alpha_percentage * total_manos))
         curva, epsilons, suma_bloque = [], [], 0.0
         with barra(total_manos, descripcion, posicion, mostrar_barra) as pbar:
             for mano in range(total_manos):
@@ -109,6 +118,8 @@ class QLearning:
                     epsilons.append(epsilon_greedy.epsilon)
                     suma_bloque = 0.0
                 epsilon_greedy.step()  # menos exploracion, mas explotacion
+                if self.alpha_min is not None:
+                    self.alpha = max(self.alpha_min, self.alpha * decaimiento_alpha)
                 avanzar(pbar, mano, total_manos)
         return curva, epsilons
 

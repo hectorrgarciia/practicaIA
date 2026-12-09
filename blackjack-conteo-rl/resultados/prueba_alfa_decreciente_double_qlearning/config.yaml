@@ -1,0 +1,33 @@
+# PRUEBA (no es el experimento principal; ver DECISIONES.md): la configuracion B con
+#   - alfa decreciente: de 0.03 a 0.001 (igual que epsilon decae). NO visto en clase.
+#   - 60 millones de manos en lugar de 20.
+# Objetivo: ver si el agente llega a jugar casi como la estrategia basica y, entonces, a apostar segun el contador.
+# Ejecutar con:  python scripts/entrenar.py configs/prueba_alfa_decreciente_double_qlearning.yaml
+
+nombre: prueba_alfa_decreciente_double_qlearning
+metodo: double_qlearning
+
+entorno:
+  n_barajas: 4
+  penetracion: 0.75
+  apuestas: [1, 2, 4, 8, 16, 32]
+  limites_contador: [-1.0, 2.0, 5.0]   # 4 intervalos (<-1, [-1,2), [2,5), >=5): el mejor del barrido
+  pago_natural: 1.5
+
+agente:
+  alpha: 0.03                  # el mejor del barrido
+  gamma: 1.0
+  epsilon_max: 1.0
+  epsilon_min: 0.01
+  epsilon_percentage: 0.8      # explora durante el 80 % del entrenamiento
+  alpha_min: 0.001             # PRUEBA: alfa baja de 0.03 a 0.001 (no visto en clase)
+  alpha_percentage: 0.8        # ... llegando al minimo al 80 % del entrenamiento, igual que epsilon
+
+entrenamiento:
+  manos: 60000000
+  tam_bloque: 1000000
+
+evaluacion:
+  manos: 2000000               # igual que en la evaluacion final, para poder comparar
+
+semillas: [0, 1, 2, 3, 4]

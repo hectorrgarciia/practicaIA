@@ -1,0 +1,70 @@
+{
+  "nombre": "prueba_alfa_decreciente_qlearning",
+  "metodo": "qlearning",
+  "semillas": [
+    {
+      "semilla": 0,
+      "evaluacion_media": -0.01111325,
+      "evaluacion_desviacion": 3.3469973290509865,
+      "apuesta_por_intervalo": [
+        1,
+        1,
+        8,
+        1
+      ],
+      "tiempo_entrenamiento_s": 3041.5
+    },
+    {
+      "semilla": 1,
+      "evaluacion_media": -0.0116735,
+      "evaluacion_desviacion": 1.0505040358788489,
+      "apuesta_por_intervalo": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "tiempo_entrenamiento_s": 3044.5
+    },
+    {
+      "semilla": 2,
+      "evaluacion_media": -0.0124135,
+      "evaluacion_desviacion": 1.0516910929630192,
+      "apuesta_por_intervalo": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "tiempo_entrenamiento_s": 3037.1
+    },
+    {
+      "semilla": 3,
+      "evaluacion_media": -0.01196,
+      "evaluacion_desviacion": 1.0492706792815667,
+      "apuesta_por_intervalo": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "tiempo_entrenamiento_s": 3042.1
+    },
+    {
+      "semilla": 4,
+      "evaluacion_media": -0.0110045,
+      "evaluacion_desviacion": 1.2577463579671977,
+      "apuesta_por_intervalo": [
+        1,
+        1,
+        2,
+        1
+      ],
+      "tiempo_entrenamiento_s": 3036.6
+    }
+  ],
+  "media_entre_semillas": -0.01163295,
+  "desviacion_entre_semillas": 0.0005879842259788945,
+  "tiempo_total_s": 3094.7,
+  "hardware": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel | 16 nucleos logicos | Windows 11"
+}

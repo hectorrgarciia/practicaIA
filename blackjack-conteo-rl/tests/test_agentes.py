@@ -97,6 +97,18 @@ def test_guardar_y_leer_modelo(tmp_path, clase):
     assert np.allclose(otro.tabla_q, ag.tabla_q)
 
 
+def test_alpha_fijo_por_defecto_como_en_las_practicas():
+    ag = QLearning(entorno(), {"alpha": 0.03})
+    ag.entrenar(500, tam_bloque=100, mostrar_barra=False)
+    assert ag.alpha == 0.03
+
+
+def test_alpha_decreciente_solo_si_se_pide():
+    ag = QLearning(entorno(), {"alpha": 0.03, "alpha_min": 0.001, "alpha_percentage": 0.5})
+    ag.entrenar(1000, tam_bloque=100, mostrar_barra=False)
+    assert ag.alpha == pytest.approx(0.001)  # llega al minimo a mitad y ahi se queda
+
+
 def test_epsilon_geometrico_llega_al_minimo_en_el_porcentaje_indicado():
     eg = EpsilonGreedyGeom(epsilon_max=1.0, epsilon_min=0.01, total_episodes=1000, percentage_target=0.5)
     for _ in range(500):

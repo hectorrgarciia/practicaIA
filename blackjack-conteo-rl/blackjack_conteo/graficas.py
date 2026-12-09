@@ -213,3 +213,77 @@ def politica_juego(tablas: dict, sumas_filas: dict, cartas_crupier, ruta, titulo
                  fontsize=11, color=TINTA)
     fig.tight_layout()
     _guardar(fig, ruta)
+
+
+# ----------------------------------------------------------------------
+# 5) Extra: alfa fijo frente a alfa decreciente (prueba complementaria, no vista en clase)
+# ----------------------------------------------------------------------
+def comparacion_alfa(curvas: dict, evaluaciones: dict, coincidencias: dict, referencia, ruta, ventana: int = 3):
+    """curvas: {(metodo, variante): (manos, matriz semillas x bloques)}, variante = "fijo" o "decreciente".
+    evaluaciones / coincidencias: {(metodo, variante): lista con un valor por semilla}.
+    referencia: ganancia de la estrategia basica (linea horizontal).
+    Linea continua = alfa decreciente; discontinua = alfa fijo. El color es el del metodo."""
+    estilos = {"fijo": "--", "decreciente": "-"}
+    nombres_variante = {"fijo": "α fijo", "decreciente": "α decreciente"}
+    fig, (ax, ev, co) = plt.subplots(1, 3, figsize=(13, 4.2), gridspec_kw={"width_ratios": [1.6, 1, 1]})
+
+    # a) Curvas de aprendizaje (zoom en la zona donde se separan)
+    duracion = {}
+    for (metodo, variante), (manos, matriz) in curvas.items():
+        matriz, manos = np.asarray(matriz), np.asarray(manos)
+        if ventana > 1 and matriz.shape[1] >= ventana:
+            nucleo = np.ones(ventana) / ventana
+            matriz = np.array([np.convolve(f, nucleo, mode="valid") for f in matriz])
+            manos = manos[ventana - 1:]
+        # Eje X en % del entrenamiento: las dos variantes duran distinto (20 M y 60 M manos),
+        # pero en las dos epsilon baja hasta el 80 % del entrenamiento
+        ax.plot(100 * manos / manos[-1], matriz.mean(axis=0), color=COLORES.get(metodo, TINTA), linewidth=1.8,
+                linestyle=estilos[variante],
+                label=f"{metodo}, {nombres_variante[variante]}")
+        duracion[variante] = manos[-1] / 1e6
+    if referencia is not None:
+        ax.axhline(referencia, color=TINTA_SECUNDARIA, linewidth=1.1, linestyle=":", label="Estrategia basica")
+    ax.set_ylim(-0.08, 0.005)
+    ax.set_xlabel("Entrenamiento completado (%)")
+    ax.set_ylabel("Ganancia media por mano (unidades)")
+    ax.set_title("a) Curva de aprendizaje (media de semillas)\n"
+                 + ", ".join(f"{nombres_variante[v]}: {m:.0f} M manos" for v, m in duracion.items()), fontsize=10)
+    ax.legend(loc="lower left", fontsize=8)
+    _rejilla(ax)
+
+    # b) Ganancia en evaluacion voraz y c) coincidencia con la estrategia basica
+    metodos = list(dict.fromkeys(m for m, _ in evaluaciones))
+    for eje, datos, titulo, etiqueta_y in (
+            (ev, evaluaciones, "b) Ganancia en evaluacion voraz", "Ganancia media por mano (unidades)"),
+            (co, coincidencias, "c) Jugadas iguales a la estrategia basica", "Casillas que coinciden (%)")):
+        for i, metodo in enumerate(metodos):
+            for j, variante in enumerate(["fijo", "decreciente"]):
+                valores = np.asarray(datos.get((metodo, variante), []), dtype=float)
+                if len(valores) == 0:
+                    continue
+                x = i + (j - 0.5) * 0.36
+                eje.bar(x, valores.mean(), width=0.32, color=COLORES.get(metodo, TINTA),
+                        alpha=0.45 if variante == "fijo" else 1.0,
+                        hatch="//" if variante == "fijo" else None, edgecolor="white")
+                eje.errorbar(x, valores.mean(), yerr=valores.std(), color=TINTA, capsize=3, linewidth=1)
+                if eje is ev:  # debajo de la linea de error (las barras son negativas)
+                    eje.text(x, valores.mean() - valores.std() - 0.0005, f"{valores.mean():.3f}",
+                             ha="center", va="top", fontsize=8, color=TINTA)
+                else:  # encima de la linea de error
+                    eje.text(x, valores.mean() + valores.std() + 1.5, f"{valores.mean():.0f} %",
+                             ha="center", va="bottom", fontsize=8, color=TINTA)
+        eje.set_xticks(range(len(metodos)), labels=metodos)
+        eje.set_title(titulo)
+        eje.set_ylabel(etiqueta_y)
+        _rejilla(eje)
+    if referencia is not None:
+        ev.axhline(referencia, color=TINTA_SECUNDARIA, linewidth=1.1, linestyle=":")
+    ev.axhline(0, color=EJE, linewidth=0.8)
+    ev.set_ylim(top=0.001)
+    co.set_ylim(0, 105)
+    fig.suptitle("Prueba complementaria: α fijo (0,03) frente a α decreciente (0,03 → 0,001)\n"
+                 "Barras: rayada = α fijo (configuracion B), lisa = α decreciente; "
+                 "linea de error = ±1 desviacion entre semillas; punteada = estrategia basica",
+                 fontsize=10, color=TINTA)
+    fig.tight_layout()
+    _guardar(fig, ruta)

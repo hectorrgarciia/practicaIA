@@ -1,0 +1,55 @@
+{
+  "nombre": "prueba_b_ablation_sin_contador",
+  "metodo": "qlearning",
+  "semillas": [
+    {
+      "semilla": 0,
+      "evaluacion_media": -0.0313595,
+      "evaluacion_desviacion": 0.9870308160132336,
+      "apuesta_por_intervalo": [
+        1
+      ],
+      "tiempo_entrenamiento_s": 543.9
+    },
+    {
+      "semilla": 1,
+      "evaluacion_media": -0.02859775,
+      "evaluacion_desviacion": 0.9978445739166684,
+      "apuesta_por_intervalo": [
+        1
+      ],
+      "tiempo_entrenamiento_s": 548.8
+    },
+    {
+      "semilla": 2,
+      "evaluacion_media": -0.031491,
+      "evaluacion_desviacion": 0.9845871301814786,
+      "apuesta_por_intervalo": [
+        1
+      ],
+      "tiempo_entrenamiento_s": 543.1
+    },
+    {
+      "semilla": 3,
+      "evaluacion_media": -0.02915975,
+      "evaluacion_desviacion": 1.0062014380728828,
+      "apuesta_por_intervalo": [
+        1
+      ],
+      "tiempo_entrenamiento_s": 545.2
+    },
+    {
+      "semilla": 4,
+      "evaluacion_media": -0.02816625,
+      "evaluacion_desviacion": 0.9890091189473117,
+      "apuesta_por_intervalo": [
+        1
+      ],
+      "tiempo_entrenamiento_s": 549.4
+    }
+  ],
+  "media_entre_semillas": -0.02975485,
+  "desviacion_entre_semillas": 0.0015657101284241588,
+  "tiempo_total_s": 587.8,
+  "hardware": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel | 16 nucleos logicos | Windows 11"
+}

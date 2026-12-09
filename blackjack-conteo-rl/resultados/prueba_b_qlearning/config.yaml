@@ -1,0 +1,31 @@
+# Prueba B (ver DECISIONES.md, apartado 4.2): ¿aprende el agente a apostar segun el contador si
+#   1) usamos los hiperparametros que eligio el barrido (alfa = 0.03, 4 intervalos),
+#   2) entrenamos mas (20 millones de manos en vez de 3) y
+#   3) exploramos durante mas tiempo (epsilon_percentage = 0.8 en vez de 0.5)?
+# Ejecutar con:  python scripts/entrenar.py configs/prueba_b_qlearning.yaml
+
+nombre: prueba_b_qlearning
+metodo: qlearning
+
+entorno:
+  n_barajas: 4
+  penetracion: 0.75
+  apuestas: [1, 2, 4, 8, 16, 32]
+  limites_contador: [-1.0, 2.0, 5.0]   # 4 intervalos (<-1, [-1,2), [2,5), >=5): el mejor del barrido
+  pago_natural: 1.5
+
+agente:
+  alpha: 0.03                  # el mejor del barrido
+  gamma: 1.0
+  epsilon_max: 1.0
+  epsilon_min: 0.01
+  epsilon_percentage: 0.8      # explora durante el 80 % del entrenamiento
+
+entrenamiento:
+  manos: 20000000
+  tam_bloque: 500000
+
+evaluacion:
+  manos: 2000000               # igual que en la evaluacion final, para poder comparar
+
+semillas: [0, 1, 2, 3, 4]

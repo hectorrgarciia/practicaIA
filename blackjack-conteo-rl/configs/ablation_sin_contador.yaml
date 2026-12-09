@@ -1,3 +1,5 @@
+# PRIMERA EJECUCION (8-12-2026; ver DECISIONES.md, apartado 4.1). Ya NO es el experimento principal
+# (es configs/prueba_b_*.yaml), pero se conserva porque sus resultados se citan en la memoria.
 # Ablation study: el MISMO Q-learning que configs/qlearning.yaml, pero el agente
 # NO ve el contador real (limites_contador vacio -> un solo intervalo).
 # Si gana claramente menos que qlearning_base, queda demostrado que lo que aporta

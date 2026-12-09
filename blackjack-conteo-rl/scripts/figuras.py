@@ -13,6 +13,7 @@ Que se guarda en figuras/ (PNG para ver y PDF para LaTeX):
     politica_apuesta          figura 4a: apuesta elegida segun el contador
     politica_juego_<metodo>   figura 4b: como juega el agente frente a la estrategia basica
     ablation                  extra: Q-learning con y sin contador
+    comparacion_alfa          extra: alfa fijo frente a alfa decreciente (si se ha hecho esa prueba)
 """
 
 import argparse
@@ -28,9 +29,9 @@ sys.path.insert(0, str(RAIZ))
 from blackjack_conteo import BlackjackConteoEnv  # noqa: E402
 from blackjack_conteo.agentes import METODOS  # noqa: E402
 from blackjack_conteo.baselines import ContadorHiLo, ContadorHiLoTodoONada, estrategia_basica  # noqa: E402
-from blackjack_conteo.entorno import FASE_JUEGO  # noqa: E402
-from blackjack_conteo.graficas import (curvas_aprendizaje, mapa_calor_barrido, politica_apuesta,  # noqa: E402
-                                       politica_juego)
+from blackjack_conteo.entorno import FASE_JUEGO, limites_para_intervalos  # noqa: E402
+from blackjack_conteo.graficas import (comparacion_alfa, curvas_aprendizaje, mapa_calor_barrido,  # noqa: E402
+                                       politica_apuesta, politica_juego)
 
 FIGURAS = RAIZ / "figuras"
 CARTAS_CRUPIER = [2, 3, 4, 5, 6, 7, 8, 9, 10, 1]  # el As (1) al final, como en las tablas de estrategia basica
@@ -94,6 +95,15 @@ def voto_mayoritario(agentes, sumas, as_usable, intervalo):
     """Accion mas elegida entre las semillas en cada casilla (mas robusto que una sola semilla)."""
     tablas = np.array([tabla_juego(a.accion_voraz, sumas, as_usable, intervalo) for a in agentes])
     return np.apply_along_axis(lambda v: np.bincount(v, minlength=3).argmax(), 0, tablas)
+
+
+def coincidencia_basica(agente, intervalo):
+    """% de casillas (manos duras y blandas, primera decision, apuesta minima) en las que
+    el agente elige lo mismo que la estrategia basica."""
+    iguales = [np.mean(tabla_juego(agente.accion_voraz, sumas, as_usable, intervalo)
+                       == tabla_juego(estrategia_basica, sumas, as_usable, intervalo))
+               * len(sumas) for sumas, as_usable in ((SUMAS_DURAS, 0), (SUMAS_BLANDAS, 1))]
+    return 100 * sum(iguales) / (len(SUMAS_DURAS) + len(SUMAS_BLANDAS))
 
 
 def formato_manos(n):
@@ -183,17 +193,22 @@ def main():
         escribir_tabla_final(resumen, FIGURAS / "tabla_final")
         print("tabla: tabla_final.md / tabla_final.tex")
 
-    # 4a) Politica de apuesta aprendida frente a los dos Hi-Lo
-    apuestas, etiquetas, entorno_ref = {}, None, None
+    # 4a) Politica de apuesta aprendida frente a los dos Hi-Lo.
+    # Eje comun: los 8 intervalos finos de los Hi-Lo. Si el agente usa intervalos mas gruesos
+    # (p. ej. 4), cada intervalo fino toma la apuesta del intervalo grueso que lo contiene.
+    finos = limites_para_intervalos(8)
+    representantes = [finos[0] - 0.5] + [(a + b) / 2 for a, b in zip(finos[:-1], finos[1:])] + [finos[-1] + 0.5]
+    etiquetas = etiquetas_intervalos(finos)
+    apuestas = {}
     for exp in principales:
         config, entorno, agentes = cargar_agentes(exp["nombre"])
         if agentes:
-            apuestas[exp["etiqueta"]] = [[entorno.apuestas[k] for k in a.politica_apuesta()] for a in agentes]
-            etiquetas, entorno_ref = etiquetas_intervalos(entorno.limites_contador), entorno
-    if apuestas and entorno_ref.n_intervalos == 8:  # las rampas de los Hi-Lo estan definidas para 8 intervalos
-        apuestas["Hi-Lo escalonado"] = [[entorno_ref.apuestas[k] for k in ContadorHiLo().rampa]]
-        apuestas["Hi-Lo todo o nada"] = [[entorno_ref.apuestas[k] for k in ContadorHiLoTodoONada().rampa]]
+            grueso = [int(np.digitize(x, entorno.limites_contador)) for x in representantes]
+            apuestas[exp["etiqueta"]] = [[entorno.apuestas[a.politica_apuesta()[g]] for g in grueso] for a in agentes]
+            apuestas_juego = entorno.apuestas
     if apuestas:
+        apuestas["Hi-Lo escalonado"] = [[apuestas_juego[k] for k in ContadorHiLo().rampa]]
+        apuestas["Hi-Lo todo o nada"] = [[apuestas_juego[k] for k in ContadorHiLoTodoONada().rampa]]
         politica_apuesta(apuestas, etiquetas, FIGURAS / "politica_apuesta", "Apuesta elegida segun el contador real")
         print("figura: politica_apuesta")
 
@@ -216,6 +231,26 @@ def main():
                        f"{exp['etiqueta']}: primera decision con contador neutro y apuesta minima "
                        f"(voto de {len(agentes)} semillas)")
         print(f"figura: politica_juego_{metodo}")
+
+    # Extra: alfa fijo frente a alfa decreciente (prueba complementaria; solo si existe)
+    curvas_alfa, evaluaciones_alfa, coincidencias_alfa = {}, {}, {}
+    for par in cfg.get("comparacion_alfa", []):
+        for variante in ("fijo", "decreciente"):
+            nombre = par[variante]
+            if not (RAIZ / "resultados" / nombre / "resumen.json").exists():
+                continue
+            config, entorno, agentes = cargar_agentes(nombre)
+            clave = (par["etiqueta"], variante)
+            curvas_alfa[clave] = leer_curvas(nombre, config)
+            datos = json.loads((RAIZ / "resultados" / nombre / "resumen.json").read_text(encoding="utf-8"))
+            evaluaciones_alfa[clave] = [s["evaluacion_media"] for s in datos["semillas"]]
+            neutro = int(np.digitize(0.0, entorno.limites_contador))
+            coincidencias_alfa[clave] = [coincidencia_basica(a, neutro) for a in agentes]
+    if any(variante == "decreciente" for _, variante in curvas_alfa):
+        referencia = resumen["jugadores"]["Estrategia basica"]["ganancia_media"] if resumen else None
+        comparacion_alfa(curvas_alfa, evaluaciones_alfa, coincidencias_alfa, referencia,
+                         FIGURAS / "comparacion_alfa")
+        print("figura: comparacion_alfa")
 
     print(f"\nFiguras guardadas en {FIGURAS}")
 

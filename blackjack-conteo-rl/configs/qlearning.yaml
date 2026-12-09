@@ -1,3 +1,6 @@
+# PRIMERA EJECUCION (8-12-2026; ver DECISIONES.md, apartado 4.1). Ya NO es el experimento principal
+# (es configs/prueba_b_*.yaml), pero se conserva porque sus resultados se citan en la memoria.
+# Tambien lo usan configs/barrido.yaml (config_base) y configs/evaluacion.yaml (entorno de los baselines).
 # Configuracion del experimento base de Q-learning.
 # Ejecutar con:  python scripts/entrenar.py configs/qlearning.yaml
 

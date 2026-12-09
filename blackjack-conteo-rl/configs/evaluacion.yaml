@@ -1,19 +1,21 @@
 # Evaluacion final: todos los metodos y baselines en las MISMAS condiciones
-# (mismo entorno, mismos zapatos de evaluacion, mismas manos).
+# (mismo juego, mismos zapatos de evaluacion, mismas manos).
 # Antes hay que entrenar los experimentos con scripts/entrenar.py.
 # Ejecutar con:  python scripts/evaluar.py configs/evaluacion.yaml
 
 nombre: evaluacion_final
 
-# Carpetas de resultados/ con agentes ya entrenados (la etiqueta es la que sale en tablas y figuras)
+# Experimento principal: configuracion B (hiperparametros elegidos con el barrido; ver DECISIONES.md).
+# Carpetas de resultados/ con agentes ya entrenados (la etiqueta es la que sale en tablas y figuras).
 experimentos:
-  - {nombre: qlearning_base, etiqueta: Q-learning}
-  - {nombre: double_qlearning_base, etiqueta: Double Q-learning}
-  - {nombre: ablation_sin_contador, etiqueta: Q-learning sin contador (ablation), ablation: true}
+  - {nombre: prueba_b_qlearning, etiqueta: Q-learning}
+  - {nombre: prueba_b_double_qlearning, etiqueta: Double Q-learning}
+  - {nombre: prueba_b_ablation_sin_contador, etiqueta: Q-learning sin contador (ablation), ablation: true}
 
-# Baselines (no aprenden). Se evaluan en el entorno de 'entorno_baselines'
+# Baselines (no aprenden). Juegan al MISMO juego (4 barajas, apuestas de 1 a 32, doblar), pero
+# ven el contador en 8 intervalos, que es para lo que estan definidas sus rampas de apuesta.
 baselines: [aleatorio, estrategia_basica, hilo_escalonado, hilo_todo_o_nada]
-entorno_baselines: qlearning_base   # usan la misma configuracion de entorno que este experimento
+entorno_baselines: configs/qlearning.yaml
 
 # Zapatos de evaluacion: la semilla k del agente se evalua con semillas_evaluacion[k].
 # Son distintas de las de entrenamiento (0-4) y de las de la evaluacion de entrenar.py (10000+).
@@ -23,3 +25,9 @@ manos: 2000000          # por semilla. La ventaja es ~1 %, hacen falta muchas ma
 # Eficiencia de muestras: manos de entrenamiento hasta que la media movil de la curva
 # de aprendizaje alcanza este umbral. Se fija ANTES de ver los resultados (apartado 6.3).
 umbral_eficiencia: -0.05
+
+# Prueba complementaria (no vista en clase; ver DECISIONES.md 4.3): alfa fijo frente a alfa decreciente.
+# Solo la usa figuras.py (figura comparacion_alfa), y solo si esos experimentos estan entrenados.
+comparacion_alfa:
+  - {etiqueta: Q-learning, fijo: prueba_b_qlearning, decreciente: prueba_alfa_decreciente_qlearning}
+  - {etiqueta: Double Q-learning, fijo: prueba_b_double_qlearning, decreciente: prueba_alfa_decreciente_double_qlearning}
