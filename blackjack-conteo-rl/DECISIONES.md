@@ -72,6 +72,13 @@ Este documento recoge, en orden, cada decisión de diseño del trabajo, **por qu
 - Conexión con la asignatura: el Tema 7 nombra Double DQN ("la red principal elige la acción y la red objetivo la valora: reduce la sobreestimación"), pero no lo desarrolla. Aquí se aplica la misma idea a la tabla, no a una red.
 - **No es DQN:** no hay redes neuronales. Se escribe siempre "Double Q-learning" (sin siglas, para no confundirlo con DQN).
 
+### 2.2 bis. Método 3: SARSA (visto en clase; pedido por el profesor el 13-12-2026)
+- **Origen:** al revisar la propuesta, el profesor pidió: "Haz una comparación con SARSA o Expected SARSA para ver la diferencia en este entorno concreto". Se elige **SARSA** porque está en los apuntes (Tema 6, apartado 11, "SARSA: control on-policy", y el repaso "Monte Carlo, SARSA y Q-learning"). Expected SARSA no está en el temario.
+- **Qué cambia respecto a Q-learning (lo mismo que en los apuntes):** el objetivo pasa a ser r + γ·Q(s′, a′), donde a′ es la acción que el agente **va a ejecutar** en s′ (ε-voraz, exploración incluida), en lugar de r + γ·max Q(s′, ·). Por eso a′ se elige antes de actualizar, y en el paso siguiente se ejecuta esa misma a′. El código (`Sarsa` en `agentes.py`) sigue el pseudocódigo del repaso del Tema 6: la acción se elige antes del bucle y la siguiente antes de `actualizar_tabla_q`.
+- **Diferencia teórica:** Q-learning es off-policy, es decir, aprende el valor de jugar perfecto aunque explore. SARSA es on-policy: aprende el valor de la política que sigue de verdad, con sus errores de exploración.
+- **Qué se espera en este entorno:** mientras ε es alto, SARSA "sabe" que después de apostar fuerte puede equivocarse explorando, y que ese error se multiplica por la apuesta. Por eso debería valorar las apuestas grandes aún peor que Q-learning, de forma más prudente (como en el acantilado de la práctica 6, donde SARSA elige el camino seguro). Al final ε = 0,01, así que las dos políticas deberían parecerse.
+- **Comparación justa:** misma configuración B (α = 0,03, 4 intervalos, ε hasta el 80 %, 20 M de manos, 5 semillas), mismo barrido y misma evaluación que los otros dos métodos.
+
 ### 2.3. Baselines
 | Baseline | Para qué |
 |---|---|
@@ -199,3 +206,30 @@ Configuraciones: `configs/prueba_alfa_decreciente_qlearning.yaml` y `configs/pru
 - **Conclusión de la prueba:** α decreciente resuelve el "aprender a jugar", pero no el "aprender a apostar". Para que aprendiera a apostar habría que compartir la tabla de juego entre todos los tamaños de apuesta (recompensa en unidades de apuesta) o explorar más las apuestas grandes. Queda como trabajo futuro y no se ha implementado.
 - **Figura:** `figuras/comparacion_alfa`. Muestra la curva de aprendizaje con el eje en % del entrenamiento (las dos variantes duran distinto), la ganancia en evaluación y el % de jugadas iguales a la estrategia básica.
 - **Uso en la memoria:** el experimento principal sigue siendo B, con α fijo, como en clase. Esta prueba irá en la discusión como resultado adicional, marcada como no vista en clase.
+
+### 4.4. SARSA frente a Q-learning (pedido por el profesor, 13-12-2026)
+**Origen:** al aceptar la propuesta, el profesor pidió: "Haz una comparación con SARSA o Expected SARSA para ver la diferencia en este entorno concreto". Se elige SARSA porque está en los apuntes del Tema 6; Expected SARSA no. El método se explica en el apartado 2.2 bis.
+
+**Qué se ha hecho (en las mismas condiciones que los otros dos métodos):**
+1. **Barrido** de α × número de intervalos, idéntico al de Q-learning y Double Q-learning (`configs/barrido_sarsa.yaml`, 75 entrenamientos, 12 minutos). **Mejor casilla: α = 0,03 con 4 intervalos (−0,029)**, la misma que en los otros dos métodos. Por tanto, la configuración B también es la adecuada para SARSA, y la comparación es justa sin cambiar nada.
+2. **Experimento principal B** con SARSA (`configs/prueba_b_sarsa.yaml`: 20 M de manos, 5 semillas, 10 minutos).
+3. **Evaluación final** junto al resto de jugadores (`configs/evaluacion.yaml`).
+4. **Prueba de α decreciente** con SARSA (`configs/prueba_alfa_decreciente_sarsa.yaml`, 28 minutos), para completar la comparación del apartado 4.3.
+
+**Resultados:**
+
+| Agente | Evaluación voraz (B) | Ganancia por mano **mientras aprende** | Jugadas iguales a la básica | Manos hasta el umbral | α decreciente (60 M) |
+|---|---|---|---|---|---|
+| Q-learning | −0,029 ± 0,002 | −0,678 ± 0,002 | 80 % | 15,0 M | −0,0116 |
+| Double Q-learning | **−0,026 ± 0,005** | −0,550 ± 0,002 | 81 % | **13,2 M** | **−0,0106** |
+| SARSA | −0,031 ± 0,003 | **−0,502 ± 0,002** | 78 % | 14,7 M | −0,0112 |
+
+**La diferencia en este entorno:**
+- **Mientras aprende, SARSA es claramente el que menos pierde** (−0,50 por mano frente a −0,68 de Q-learning, con la misma diferencia en las 5 semillas). Es lo que predice la teoría, y es el mismo fenómeno que el acantilado de la práctica 6. SARSA es on-policy: aprende el valor de la política que sigue **explorando**, así que tiene en cuenta que después puede equivocarse y juega de forma más prudente mientras ε es alto. Q-learning es off-policy: valora cada jugada como si después fuera a jugar perfecto, y paga sus errores de exploración. La diferencia se concentra al principio, cuando ε es alto. En las curvas de aprendizaje (`curvas_aprendizaje`, panel izquierdo), SARSA va por encima de Q-learning hasta los ~7 M de manos.
+- **Al final, en evaluación voraz, SARSA y Q-learning quedan prácticamente empatados** (−0,031 frente a −0,029; la diferencia es menor que la desviación entre semillas). También es lo esperado: cuando ε baja a 0,01, la política que sigue SARSA es casi la voraz, así que los dos aprenden casi lo mismo.
+- **Con α decreciente** los tres métodos llegan casi al nivel de la estrategia básica (entre −0,0106 y −0,0116), y ninguno aprende a subir la apuesta.
+- **Ninguno de los tres aprende a apostar según el contador.** Con SARSA ocurre lo mismo que con Q-learning y por los mismos motivos (apartados 4.2 y 4.3).
+
+**Conclusión para la memoria:** en este entorno, on-policy u off-policy cambia **cuánto se pierde mientras se aprende** (SARSA es el más prudente), pero no el resultado final. **Double Q-learning sigue siendo el mejor agente** en evaluación y en eficiencia de muestras.
+
+**Nueva métrica:** para que esta diferencia se vea en la tabla final, `evaluar.py` calcula ahora la "ganancia por mano entrenando": la media de toda la curva de aprendizaje, es decir, lo que gana el agente mientras aprende, con exploración. Sale de los `curva.csv` que ya existían, así que no hace falta volver a entrenar nada.

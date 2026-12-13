@@ -1,0 +1,23 @@
+# Barrido de SARSA: EXACTAMENTE el mismo que configs/barrido.yaml (mismos alfas, intervalos,
+# semillas y manos), en otra carpeta para no tocar el de Q-learning y Double Q-learning.
+#
+# Barrido de hiperparametros (requisito minimo 4 de la guia: 2 hiperparametros x 5 valores).
+# Como lunar_lander_train_opt.py de la practica 7 (alfa x gamma), aqui: alfa x numero de intervalos.
+# Ejecutar con:  python scripts/barrido.py configs/barrido_sarsa.yaml
+#
+# Coste: 1 metodo x 5 alfas x 5 intervalos x 3 semillas = 75 entrenamientos (unos 10-15 minutos).
+
+nombre: barrido_sarsa
+config_base: configs/qlearning.yaml     # entorno y resto de hiperparametros se toman de aqui
+
+metodos: [sarsa]
+alphas: [0.001, 0.003, 0.01, 0.03, 0.1]
+n_intervalos: [4, 6, 8, 10, 12]          # intervalos del contador real (8 = el valor por defecto)
+semillas: [0, 1, 2]                      # repeticiones por casilla (repetitions en la practica)
+
+# Algo menos de manos que en el experimento principal para que el barrido sea asumible
+entrenamiento:
+  manos: 2000000
+  tam_bloque: 100000
+evaluacion:
+  manos: 500000

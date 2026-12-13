@@ -21,6 +21,10 @@ Diferencias con la practica (necesarias para este problema):
 DoubleQLearning: metodo NO visto en clase (van Hasselt, 2010; Sutton y Barto,
 2018, apartado 6.7). Igual que QLearning, pero con dos tablas para corregir
 la sobreestimacion. Solo cambia actualizar_tabla_q().
+
+Sarsa: control on-policy (visto en clase, Tema 6). Igual que QLearning, pero el
+objetivo usa Q(s', a') con a' la accion que de verdad se va a ejecutar.
+Cambian entrenar() (a' se elige antes de actualizar) y actualizar_tabla_q().
 """
 
 from __future__ import annotations
@@ -213,4 +217,64 @@ class DoubleQLearning(QLearning):
         self.tabla_q = self.qa + self.qb
 
 
-METODOS = {"qlearning": QLearning, "double_qlearning": DoubleQLearning}
+class Sarsa(QLearning):
+    """SARSA: control on-policy (visto en clase, Tema 6, apartado 11 y repaso).
+
+    Hereda TODO de QLearning (tabla, epsilon-voraz, evaluar, guardar) y solo cambia
+    lo mismo que cambia en los apuntes:
+
+    - El objetivo es r + gamma * Q(s', a'), donde a' es la accion que el agente
+      VA A EJECUTAR de verdad en s' (elegida con epsilon-voraz, exploracion incluida),
+      en lugar del maximo de Q-learning.
+    - Por eso a' se elige ANTES de actualizar, y en el paso siguiente se ejecuta
+      esa misma a' (tupla s, a, r, s', a' -> SARSA).
+    - On-policy: aprende el valor de la politica que sigue mientras explora.
+    Se pide comparar con Q-learning (sugerencia del profesor, 13-12-2026).
+    """
+
+    def entrenar(self, total_manos: int, tam_bloque: int = 10_000, descripcion="Entrenando",
+                 posicion=0, mostrar_barra=True):
+        """Igual que QLearning.entrenar(), con el bucle de SARSA de los apuntes:
+        la accion se elige antes del bucle y la siguiente antes de actualizar."""
+        epsilon_greedy = EpsilonGreedyGeom(epsilon_max=self.epsilon_max, epsilon_min=self.epsilon_min,
+                                           total_episodes=total_manos,
+                                           percentage_target=self.epsilon_percentage, rng=self.rng)
+        decaimiento_alpha = 1.0
+        if self.alpha_min is not None:
+            decaimiento_alpha = (self.alpha_min / self.alpha) ** (1.0 / max(1.0, self.alpha_percentage * total_manos))
+        curva, epsilons, suma_bloque = [], [], 0.0
+        with barra(total_manos, descripcion, posicion, mostrar_barra) as pbar:
+            for mano in range(total_manos):
+                estado, info = self.env.reset()
+                accion = self.elegir_accion(estado, epsilon_greedy)  # <- ANTES del bucle
+                while True:
+                    estado_sig, recompensa, terminado, truncado, info = self.env.step(accion)
+                    hecho = terminado or truncado
+                    # a' se elige ANTES de actualizar (si la mano sigue) y es la que se ejecutara
+                    accion_sig = None if hecho else self.elegir_accion(estado_sig, epsilon_greedy)
+                    self.actualizar_tabla_q(estado, accion, estado_sig, recompensa, hecho, accion_sig)
+                    if hecho:
+                        break
+                    estado, accion = estado_sig, accion_sig
+                suma_bloque += recompensa
+                if (mano + 1) % tam_bloque == 0:
+                    curva.append(suma_bloque / tam_bloque)
+                    epsilons.append(epsilon_greedy.epsilon)
+                    suma_bloque = 0.0
+                epsilon_greedy.step()
+                if self.alpha_min is not None:
+                    self.alpha = max(self.alpha_min, self.alpha * decaimiento_alpha)
+                avanzar(pbar, mano, total_manos)
+        return curva, epsilons
+
+    def actualizar_tabla_q(self, estado, accion, estado_sig, recompensa, hecho: bool, accion_sig=None) -> None:
+        """Regla de SARSA: objetivo = r + gamma * Q(s', a'), con a' la accion que se va a ejecutar."""
+        if not hecho:
+            objetivo = recompensa + self.gamma * self.tabla_q[estado_sig + (accion_sig,)]
+        else:
+            objetivo = recompensa  # no hay estado siguiente
+        casilla = estado + (accion,)
+        self.tabla_q[casilla] += self.alpha * (objetivo - self.tabla_q[casilla])
+
+
+METODOS = {"qlearning": QLearning, "double_qlearning": DoubleQLearning, "sarsa": Sarsa}

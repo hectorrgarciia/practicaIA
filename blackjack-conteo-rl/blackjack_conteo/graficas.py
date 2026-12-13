@@ -19,9 +19,12 @@ from matplotlib.colors import LinearSegmentedColormap, ListedColormap  # noqa: E
 COLORES = {
     "Q-learning": "#257de0",
     "Double Q-learning": "#f47230",
+    "SARSA": "#8e5bd8",
     "Hi-Lo escalonado": "#00b894",
     "Hi-Lo todo o nada": "#f2a600",
 }
+# Nombre legible de cada metodo (clave de METODOS en agentes.py)
+NOMBRES_METODOS = {"qlearning": "Q-learning", "double_qlearning": "Double Q-learning", "sarsa": "SARSA"}
 TINTA = "#191919"
 TINTA_SECUNDARIA = "#666666"
 REJILLA = "#e7e7e7"
@@ -279,7 +282,8 @@ def comparacion_alfa(curvas: dict, evaluaciones: dict, coincidencias: dict, refe
     if referencia is not None:
         ev.axhline(referencia, color=TINTA_SECUNDARIA, linewidth=1.1, linestyle=":")
     ev.axhline(0, color=EJE, linewidth=0.8)
-    ev.set_ylim(top=0.001)
+    bajo = min(np.mean(v) - np.std(v) for v in evaluaciones.values() if len(v))
+    ev.set_ylim(bajo - 0.004, 0.001)  # sitio para las etiquetas de debajo de las barras
     co.set_ylim(0, 105)
     fig.suptitle("Prueba complementaria: α fijo (0,03) frente a α decreciente (0,03 → 0,001)\n"
                  "Barras: rayada = α fijo (configuracion B), lisa = α decreciente; "

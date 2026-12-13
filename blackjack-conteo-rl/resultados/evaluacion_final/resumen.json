@@ -17,7 +17,8 @@
       "tiempo_entrenamiento_s": 549.9200000000001,
       "hardware": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel | 16 nucleos logicos | Windows 11",
       "manos_hasta_umbral": 15000000.0,
-      "semillas_que_alcanzan_umbral": "5/5"
+      "semillas_que_alcanzan_umbral": "5/5",
+      "ganancia_media_entrenando": -0.6777604899999999
     },
     "Double Q-learning": {
       "ganancia_media": -0.02599275,
@@ -34,7 +35,26 @@
       "tiempo_entrenamiento_s": 544.08,
       "hardware": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel | 16 nucleos logicos | Windows 11",
       "manos_hasta_umbral": 13200000.0,
-      "semillas_que_alcanzan_umbral": "5/5"
+      "semillas_que_alcanzan_umbral": "5/5",
+      "ganancia_media_entrenando": -0.54985314
+    },
+    "SARSA": {
+      "ganancia_media": -0.0306654,
+      "desviacion": 0.9925971473807991,
+      "ganancia_por_100_apostadas": -3.0665400000000003,
+      "tasa_victorias": 0.4291665,
+      "tasa_empates": 0.08830390000000002,
+      "tasa_derrotas": 0.4825296,
+      "apuesta_media": 1.0,
+      "peor_racha": 61402.0,
+      "ganancia_desviacion_entre_semillas": 0.003238807287220098,
+      "semillas": 5,
+      "tipo": "agente",
+      "tiempo_entrenamiento_s": 553.98,
+      "hardware": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel | 16 nucleos logicos | Windows 11",
+      "manos_hasta_umbral": 14700000.0,
+      "semillas_que_alcanzan_umbral": "5/5",
+      "ganancia_media_entrenando": -0.50246866
     },
     "Q-learning sin contador (ablation)": {
       "ganancia_media": -0.02975565,
@@ -51,7 +71,8 @@
       "tiempo_entrenamiento_s": 546.08,
       "hardware": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel | 16 nucleos logicos | Windows 11",
       "manos_hasta_umbral": 15000000.0,
-      "semillas_que_alcanzan_umbral": "5/5"
+      "semillas_que_alcanzan_umbral": "5/5",
+      "ganancia_media_entrenando": -0.67575291
     },
     "Aleatorio": {
       "ganancia_media": -4.6225086,

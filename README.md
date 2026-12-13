@@ -2,7 +2,7 @@
 
 Trabajo de la asignatura **Introducción a la Inteligencia Artificial** (Grado en Ciencia de Datos e IA, Universidad Miguel Hernández, curso 2026/27).
 
-Un agente de aprendizaje por refuerzo aprende, sin que nadie le diga las reglas, a **jugar** al Blackjack (pedir, plantarse o doblar) y a **decidir cuánto apostar según el contador de cartas Hi-Lo**, con el objetivo de maximizar el beneficio. Se comparan dos métodos tabulares, **Q-learning** y **Double Q-learning**, con varios jugadores de referencia (baselines).
+Un agente de aprendizaje por refuerzo aprende, sin que nadie le diga las reglas, a **jugar** al Blackjack (pedir, plantarse o doblar) y a **decidir cuánto apostar según el contador de cartas Hi-Lo**, con el objetivo de maximizar el beneficio. Se comparan tres métodos tabulares, **Q-learning**, **Double Q-learning** y **SARSA**, con varios jugadores de referencia (baselines).
 
 Todo el código está en la carpeta [`blackjack-conteo-rl/`](blackjack-conteo-rl/). Cada decisión de diseño y cada experimento, con su motivo y sus datos, está explicado en [`DECISIONES.md`](blackjack-conteo-rl/DECISIONES.md).
 
@@ -33,6 +33,7 @@ El entorno parte de `Blackjack-v1` de [Gymnasium](https://gymnasium.farama.org/)
 |---|---|---|
 | **Q-learning** | Aprende | Q-learning tabular (visto en clase) |
 | **Double Q-learning** | Aprende | Dos tablas Q: una elige la mejor acción y la otra la valora, para reducir la sobreestimación de Q-learning (van Hasselt, 2010). No visto en clase |
+| **SARSA** | Aprende | Control on-policy (visto en clase): el objetivo usa la acción que de verdad se va a ejecutar, no la mejor. Comparación sugerida por el profesor |
 | Q-learning sin contador | Aprende | *Ablation study*: el mismo Q-learning, pero sin ver el contador |
 | Aleatorio | Baseline | Apuesta y juega al azar |
 | Estrategia básica | Baseline | Juega con la estrategia básica publicada y apuesta siempre 1 |
@@ -45,7 +46,7 @@ Los agentes siguen la estructura de las prácticas de la asignatura (`QLearningD
 
 ## Resultados principales
 
-Configuración principal (llamada **"configuración B"**). Sus hiperparámetros salen del barrido:
+Configuración principal (llamada **"configuración B"**). Sus hiperparámetros salen del barrido, que da la misma mejor casilla para los tres métodos:
 
 - α = 0,03 fijo; γ = 1.
 - ε baja de 1 a 0,01 durante el 80 % del entrenamiento.
@@ -54,22 +55,24 @@ Configuración principal (llamada **"configuración B"**). Sus hiperparámetros 
 
 Evaluación voraz (ε = 0) de 2 millones de manos por semilla, con zapatos distintos a los de entrenamiento:
 
-| Jugador | Ganancia por mano (media ± desv. entre semillas) | Por cada 100 unidades apostadas | Apuesta media |
-|---|---|---|---|
-| Hi-Lo todo o nada | +0,038 ± 0,006 | +0,57 | 6,63 |
-| Hi-Lo escalonado | +0,025 ± 0,005 | +0,74 | 3,37 |
-| Estrategia básica | −0,009 ± 0,000 | −0,90 | 1,00 |
-| **Double Q-learning** | **−0,026 ± 0,005** | −2,19 | 1,27 |
-| **Q-learning** | **−0,029 ± 0,002** | −2,88 | 1,00 |
-| Q-learning sin contador (ablation) | −0,030 ± 0,002 | −2,98 | 1,00 |
-| Aleatorio | −4,62 ± 0,02 | −44,02 | 10,50 |
+| Jugador | Ganancia por mano (media ± desv. entre semillas) | Por cada 100 unidades apostadas | Apuesta media | Ganancia por mano mientras aprende |
+|---|---|---|---|---|
+| Hi-Lo todo o nada | +0,038 ± 0,006 | +0,57 | 6,63 | — |
+| Hi-Lo escalonado | +0,025 ± 0,005 | +0,74 | 3,37 | — |
+| Estrategia básica | −0,009 ± 0,000 | −0,90 | 1,00 | — |
+| **Double Q-learning** | **−0,026 ± 0,005** | −2,19 | 1,27 | −0,550 |
+| **Q-learning** | **−0,029 ± 0,002** | −2,88 | 1,00 | −0,678 |
+| **SARSA** | **−0,031 ± 0,003** | −3,07 | 1,00 | **−0,502** |
+| Q-learning sin contador (ablation) | −0,030 ± 0,002 | −2,98 | 1,00 | −0,676 |
+| Aleatorio | −4,62 ± 0,02 | −44,02 | 10,50 | — |
 
 La tabla completa (porcentaje de manos ganadas, peor racha y manos hasta el umbral) está en [`figuras/tabla_final.md`](blackjack-conteo-rl/figuras/tabla_final.md).
 
-- Los dos agentes aprenden a jugar de forma parecida a la estrategia básica: alrededor del 80 % de las decisiones coinciden. **Double Q-learning es el mejor**: gana más y alcanza antes el umbral de −0,05 por mano (13,2 M de manos frente a 15 M).
+- Los tres agentes aprenden a jugar de forma parecida a la estrategia básica: alrededor del 80 % de las decisiones coinciden. **Double Q-learning es el mejor**: gana más y alcanza antes el umbral de −0,05 por mano (13,2 M de manos, frente a 14,7 M de SARSA y 15 M de Q-learning).
+- **SARSA frente a Q-learning** (on-policy frente a off-policy): **mientras aprende, SARSA pierde mucho menos** (−0,50 por mano frente a −0,68), porque tiene en cuenta sus propios errores de exploración y juega con más prudencia, como en el acantilado de la práctica 6. **Al final, en evaluación voraz, quedan empatados** (−0,031 frente a −0,029), porque con ε = 0,01 la política de SARSA es casi la voraz.
 - **Ninguno aprende a subir la apuesta con el contador alto.** Juegan algo peor que la estrategia básica, y esa diferencia se come la ventaja que da el conteo. Con su propio juego, apostar siempre 1 es lo más rentable.
 - **El ablation** (sin contador) queda empatado con Q-learning: el agente tiene el contador, pero no lo aprovecha.
-- **Prueba complementaria con α decreciente** (0,03 → 0,001, 60 M de manos; no vista en clase). Los agentes juegan casi como la estrategia básica: −0,012 (Q-learning) y −0,011 (Double Q-learning) por mano, con un 89–91 % de decisiones iguales. Aun así siguen apostando 1. Ver la figura `comparacion_alfa` y `DECISIONES.md`, apartado 4.3.
+- **Prueba complementaria con α decreciente** (0,03 → 0,001, 60 M de manos; no vista en clase). Los agentes juegan casi como la estrategia básica: −0,012 (Q-learning), −0,011 (Double Q-learning) y −0,011 (SARSA) por mano, con un 89–91 % de decisiones iguales. Aun así siguen apostando 1. Ver la figura `comparacion_alfa` y `DECISIONES.md`, apartado 4.3.
 
 ---
 
@@ -112,12 +115,14 @@ Cada experimento se configura con un archivo YAML en `configs/` (hiperparámetro
 **Paso a paso** (cualquier sistema):
 
 ```bash
-# 1) Barrido de hiperparámetros: α × número de intervalos del contador (los dos métodos)
-python scripts/barrido.py configs/barrido.yaml
+# 1) Barrido de hiperparámetros: α × número de intervalos del contador (los tres métodos)
+python scripts/barrido.py configs/barrido.yaml          # Q-learning y Double Q-learning
+python scripts/barrido.py configs/barrido_sarsa.yaml    # SARSA (el mismo barrido)
 
-# 2) Experimento principal (configuración B): los dos métodos y el ablation, 5 semillas cada uno
+# 2) Experimento principal (configuración B): los tres métodos y el ablation, 5 semillas cada uno
 python scripts/entrenar.py configs/prueba_b_qlearning.yaml
 python scripts/entrenar.py configs/prueba_b_double_qlearning.yaml
+python scripts/entrenar.py configs/prueba_b_sarsa.yaml
 python scripts/entrenar.py configs/prueba_b_ablation_sin_contador.yaml
 
 # 3) Evaluación final de todos los jugadores en las mismas condiciones (modo voraz, ε = 0)
@@ -138,12 +143,13 @@ python scripts/entrenar.py configs/ablation_sin_contador.yaml
 # Prueba de α decreciente (no visto en clase), 60 M de manos
 python scripts/entrenar.py configs/prueba_alfa_decreciente_qlearning.yaml
 python scripts/entrenar.py configs/prueba_alfa_decreciente_double_qlearning.yaml
+python scripts/entrenar.py configs/prueba_alfa_decreciente_sarsa.yaml
 ```
 
 | Paso | Qué genera |
 |---|---|
 | `entrenar.py` | `resultados/<experimento>/`: curva de aprendizaje (`curva.csv`) y tabla Q (`q.npz`) de cada semilla, y `resumen.json` |
-| `barrido.py` | `resultados/barrido/`: `barrido.csv`, con cada entrenamiento, y la matriz de cada método |
+| `barrido.py` | `resultados/barrido/` y `resultados/barrido_sarsa/`: `barrido.csv`, con cada entrenamiento, y la matriz de cada método |
 | `evaluar.py` | `resultados/evaluacion_final/`: `metricas_por_semilla.csv` y `resumen.json` |
 | `figuras.py` | `figuras/` (PNG y PDF): ver la tabla siguiente |
 
@@ -153,11 +159,11 @@ Qué carpeta de `resultados/` corresponde a cada experimento: [`resultados/READM
 
 | Archivo en `figuras/` | Contenido |
 |---|---|
-| `curvas_aprendizaje` | Curvas de aprendizaje de los dos métodos (media ± desviación entre 5 semillas) con los baselines como referencia |
-| `barrido_qlearning`, `barrido_double_qlearning` | Mapas de calor del barrido α × número de intervalos |
+| `curvas_aprendizaje` | Curvas de aprendizaje de los tres métodos (media ± desviación entre 5 semillas) con los baselines como referencia |
+| `barrido_qlearning`, `barrido_double_qlearning`, `barrido_sarsa` | Mapas de calor del barrido α × número de intervalos |
 | `tabla_final.md` / `.tex` | Todas las métricas de la evaluación final |
 | `politica_apuesta` | Apuesta elegida en cada intervalo del contador: agentes frente a los dos Hi-Lo |
-| `politica_juego_qlearning`, `politica_juego_double_qlearning` | Jugada elegida (plantarse, pedir o doblar) frente a la estrategia básica |
+| `politica_juego_qlearning`, `politica_juego_double_qlearning`, `politica_juego_sarsa` | Jugada elegida (plantarse, pedir o doblar) frente a la estrategia básica |
 | `ablation` | Q-learning con y sin contador |
 | `comparacion_alfa` | Prueba complementaria: α fijo frente a α decreciente |
 
@@ -172,11 +178,12 @@ Solo usa CPU, porque los métodos son tabulares y no necesitan GPU. Se ha probad
 
 | Experimento | Tiempo |
 |---|---|
-| Barrido (150 entrenamientos de 2 M de manos) | ≈ 20–25 min |
-| Configuración B, cada uno de los 3 experimentos (5 semillas en paralelo) | ≈ 10 min |
-| Evaluación final y figuras | unos minutos |
-| **Total de `ejecutar_todo.ps1`** | **≈ 1 hora** |
-| Prueba de α decreciente (complementaria) | ≈ 52 min (Q-learning) + 37 min (Double Q-learning) |
+| Barrido de Q-learning y Double Q-learning (150 entrenamientos de 2 M de manos) | ≈ 20–25 min |
+| Barrido de SARSA (75 entrenamientos) | ≈ 12 min |
+| Configuración B, cada uno de los 4 experimentos (5 semillas en paralelo) | ≈ 10 min |
+| Evaluación final y figuras | ≈ 5 min |
+| **Total de `ejecutar_todo.ps1`** | **≈ 1 h 30 min** |
+| Prueba de α decreciente (complementaria) | ≈ 52 min (Q-learning) + 37 min (Double Q-learning) + 28 min (SARSA) |
 
 Los modelos guardados (`q.npz`) ocupan menos de 1 MB cada uno.
 
@@ -188,7 +195,7 @@ Los modelos guardados (`q.npz`) ocupan menos de 1 MB cada uno.
 blackjack-conteo-rl/
 ├── blackjack_conteo/        # el núcleo
 │   ├── entorno.py           # BlackjackConteoEnv (zapato, apuesta, doblar, contador Hi-Lo)
-│   ├── agentes.py           # QLearning y DoubleQLearning
+│   ├── agentes.py           # QLearning, DoubleQLearning y Sarsa
 │   ├── epsilon_greedy.py    # EpsilonGreedyGeom (como en libAI de las prácticas)
 │   ├── baselines.py         # aleatorio, estrategia básica y los dos Hi-Lo
 │   ├── evaluacion.py        # jugar() común a todos y métricas
@@ -214,6 +221,7 @@ En evaluación (política voraz, ε = 0, con zapatos distintos a los de entrenam
 - Apuesta media.
 - Peor racha (máxima caída del saldo).
 - Manos de entrenamiento hasta alcanzar un umbral fijado de antemano (−0,05 por mano).
+- Ganancia media mientras aprende (media de toda la curva de aprendizaje, jugando con exploración).
 - Tiempo de entrenamiento.
 
 ## Referencias

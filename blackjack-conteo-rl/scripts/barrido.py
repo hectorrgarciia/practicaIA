@@ -4,7 +4,7 @@ Barrido de hiperparametros: alfa x numero de intervalos del contador real.
 Misma idea que lunar_lander_train_opt.py de la practica 7 (alfa x gamma):
 para cada casilla de la rejilla se entrena varias veces (una por semilla),
 se evalua en modo voraz y se guarda la media en total_results[i][j]; al final
-se dibuja un mapa de calor. Diferencias: se hace para los dos metodos, las
+se dibuja un mapa de calor. Diferencias: se hace para varios metodos, las
 ejecuciones van en paralelo y se guardan los resultados en bruto (CSV).
 
 Uso (desde la raiz del proyecto):
@@ -33,7 +33,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
 sys.path.insert(0, str(RAIZ / "scripts"))
 from blackjack_conteo.entorno import limites_para_intervalos  # noqa: E402
-from blackjack_conteo.graficas import mapa_calor_barrido  # noqa: E402
+from blackjack_conteo.graficas import NOMBRES_METODOS, mapa_calor_barrido  # noqa: E402
 from entrenar import entrenar_y_evaluar, hardware  # noqa: E402
 
 
@@ -110,7 +110,7 @@ def main():
         with open(carpeta / f"{metodo}_matriz.json", "w", encoding="utf-8") as f:
             json.dump({"metodo": metodo, "alphas": alphas, "n_intervalos": intervalos, "semillas": semillas,
                        "total_results": total_results.tolist(), "hardware": hardware()}, f, indent=2)
-        nombre = "Q-learning" if metodo == "qlearning" else "Double Q-learning"
+        nombre = NOMBRES_METODOS[metodo]
         mapa_calor_barrido(total_results, alphas, intervalos,
                            f"{nombre}: ganancia en evaluacion (media de {len(semillas)} semillas)",
                            carpeta / "figuras" / f"barrido_{metodo}")

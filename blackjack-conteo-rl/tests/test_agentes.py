@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from blackjack_conteo import BlackjackConteoEnv
-from blackjack_conteo.agentes import DoubleQLearning, QLearning
+from blackjack_conteo.agentes import DoubleQLearning, QLearning, Sarsa
 from blackjack_conteo.epsilon_greedy import EpsilonGreedyGeom
 
 # Un estado de la fase de juego: (fase, suma, crupier, as, intervalo, apuesta, puede_doblar)
@@ -85,7 +85,7 @@ def test_misma_semilla_mismo_agente():
     assert np.array_equal(entrenar(5), entrenar(5))
 
 
-@pytest.mark.parametrize("clase", [QLearning, DoubleQLearning])
+@pytest.mark.parametrize("clase", [QLearning, DoubleQLearning, Sarsa])
 def test_guardar_y_leer_modelo(tmp_path, clase):
     ag = clase(entorno(), {"semilla": 2})
     ag.entrenar(200, tam_bloque=100, mostrar_barra=False)
@@ -117,3 +117,44 @@ def test_epsilon_geometrico_llega_al_minimo_en_el_porcentaje_indicado():
     for _ in range(500):
         eg.step()
     assert eg.epsilon == pytest.approx(0.01)  # no baja del minimo
+
+
+# ----------------------------------------------------------------------
+# SARSA (Tema 6): objetivo r + gamma * Q(s', a') con a' la accion que se va a ejecutar
+# ----------------------------------------------------------------------
+def test_sarsa_usa_la_accion_siguiente_y_no_el_maximo():
+    ag = Sarsa(entorno(), {"alpha": 1.0})
+    ag.tabla_q[S_SIG][:2] = [3.0, 5.0]
+    ag.actualizar_tabla_q(S, 0, S_SIG, recompensa=0.0, hecho=False, accion_sig=0)
+    assert ag.tabla_q[S + (0,)] == pytest.approx(3.0)  # Q(s', a'=0) = 3; Q-learning daria 5
+
+
+def test_sarsa_estado_final_usa_solo_la_recompensa():
+    ag = Sarsa(entorno(), {"alpha": 0.5})
+    ag.actualizar_tabla_q(S, 1, S_SIG, recompensa=-2.0, hecho=True)
+    assert ag.tabla_q[S + (1,)] == pytest.approx(-1.0)
+
+
+def test_sarsa_ejecuta_la_misma_accion_con_la_que_actualizo():
+    """La a' usada en el objetivo debe ser exactamente la accion que se ejecuta en el paso siguiente."""
+    class SarsaEspia(Sarsa):
+        def actualizar_tabla_q(self, estado, accion, estado_sig, recompensa, hecho, accion_sig=None):
+            registro.append(("actualiza", accion, accion_sig, hecho))
+            super().actualizar_tabla_q(estado, accion, estado_sig, recompensa, hecho, accion_sig)
+
+    registro = []
+    ag = SarsaEspia(entorno(), {"semilla": 7})
+    ag.entrenar(300, tam_bloque=100, mostrar_barra=False)
+    for previo, actual in zip(registro[:-1], registro[1:]):
+        if not previo[3]:  # la mano seguia: la accion ejecutada despues es la a' de antes
+            assert actual[1] == previo[2]
+        assert (previo[2] is None) == previo[3]  # a' solo existe si la mano sigue
+
+
+def test_sarsa_misma_semilla_mismo_agente():
+    def entrenar(semilla):
+        ag = Sarsa(entorno(), {"semilla": semilla})
+        ag.entrenar(500, tam_bloque=100, mostrar_barra=False)
+        return ag.tabla_q
+
+    assert np.array_equal(entrenar(5), entrenar(5))

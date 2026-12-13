@@ -10,6 +10,7 @@ nombre: evaluacion_final
 experimentos:
   - {nombre: prueba_b_qlearning, etiqueta: Q-learning}
   - {nombre: prueba_b_double_qlearning, etiqueta: Double Q-learning}
+  - {nombre: prueba_b_sarsa, etiqueta: SARSA}           # on-policy, sugerido por el profesor
   - {nombre: prueba_b_ablation_sin_contador, etiqueta: Q-learning sin contador (ablation), ablation: true}
 
 # Baselines (no aprenden). Juegan al MISMO juego (4 barajas, apuestas de 1 a 32, doblar), pero
@@ -31,3 +32,4 @@ umbral_eficiencia: -0.05
 comparacion_alfa:
   - {etiqueta: Q-learning, fijo: prueba_b_qlearning, decreciente: prueba_alfa_decreciente_qlearning}
   - {etiqueta: Double Q-learning, fijo: prueba_b_double_qlearning, decreciente: prueba_alfa_decreciente_double_qlearning}
+  - {etiqueta: SARSA, fijo: prueba_b_sarsa, decreciente: prueba_alfa_decreciente_sarsa}

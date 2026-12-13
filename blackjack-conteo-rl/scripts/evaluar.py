@@ -125,16 +125,19 @@ def main():
             r["tiempo_entrenamiento_s"] = float(np.mean([s["tiempo_entrenamiento_s"]
                                                          for s in resumen_entrenamiento["semillas"]]))
             r["hardware"] = resumen_entrenamiento["hardware"]
-            manos_umbral = []
+            manos_umbral, ganancia_entrenando = [], []
             for s in config["semillas"]:
                 datos = np.genfromtxt(RAIZ / "resultados" / nombre / f"semilla_{s}" / "curva.csv",
                                       delimiter=",", names=True)
-                manos_umbral.append(manos_hasta_umbral(np.atleast_1d(datos["recompensa_media"]),
-                                                       config["entrenamiento"]["tam_bloque"],
+                curva = np.atleast_1d(datos["recompensa_media"])
+                manos_umbral.append(manos_hasta_umbral(curva, config["entrenamiento"]["tam_bloque"],
                                                        cfg["umbral_eficiencia"]))
+                ganancia_entrenando.append(float(curva.mean()))  # todos los bloques tienen las mismas manos
             alcanzadas = [m for m in manos_umbral if m is not None]
             r["manos_hasta_umbral"] = float(np.mean(alcanzadas)) if alcanzadas else None
             r["semillas_que_alcanzan_umbral"] = f"{len(alcanzadas)}/{len(manos_umbral)}"
+            # Lo que gana MIENTRAS aprende (explorando): aqui se ve la diferencia on-policy / off-policy
+            r["ganancia_media_entrenando"] = float(np.mean(ganancia_entrenando))
         resumen[jugador] = r
     with open(carpeta / "resumen.json", "w", encoding="utf-8") as f:
         json.dump({"umbral_eficiencia": cfg["umbral_eficiencia"], "manos_por_semilla": manos,

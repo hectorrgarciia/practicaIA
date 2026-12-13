@@ -30,7 +30,7 @@ from blackjack_conteo import BlackjackConteoEnv  # noqa: E402
 from blackjack_conteo.agentes import METODOS  # noqa: E402
 from blackjack_conteo.baselines import ContadorHiLo, ContadorHiLoTodoONada, estrategia_basica  # noqa: E402
 from blackjack_conteo.entorno import FASE_JUEGO, limites_para_intervalos  # noqa: E402
-from blackjack_conteo.graficas import (comparacion_alfa, curvas_aprendizaje, mapa_calor_barrido,  # noqa: E402
+from blackjack_conteo.graficas import (NOMBRES_METODOS, comparacion_alfa, curvas_aprendizaje, mapa_calor_barrido,  # noqa: E402
                                        politica_apuesta, politica_juego)
 
 FIGURAS = RAIZ / "figuras"
@@ -116,6 +116,8 @@ def escribir_tabla_final(resumen, ruta):
                 ("% manos ganadas", lambda r: f"{100 * r['tasa_victorias']:.1f}"),
                 ("Apuesta media", lambda r: f"{r['apuesta_media']:.2f}"),
                 ("Peor racha", lambda r: f"{r['peor_racha']:.0f}"),
+                ("Ganancia/mano entrenando", lambda r: f"{r['ganancia_media_entrenando']:+.3f}"
+                 if "ganancia_media_entrenando" in r else "—"),
                 ("Manos hasta umbral", lambda r: "—" if r.get("manos_hasta_umbral") is None
                  else f"{formato_manos(r['manos_hasta_umbral'])} ({r['semillas_que_alcanzan_umbral']})"),
                 ("Tiempo entr. (s)", lambda r: f"{r['tiempo_entrenamiento_s']:.0f}" if "tiempo_entrenamiento_s" in r else "—")]
@@ -128,7 +130,8 @@ def escribir_tabla_final(resumen, ruta):
     lineas.append("")
     lineas.append(f"Ganancia en unidades por mano: media ± desviacion entre {next(iter(jugadores.values()))['semillas']} "
                   f"semillas, {resumen['manos_por_semilla']:,} manos de evaluacion voraz por semilla. "
-                  f"Umbral de eficiencia: {resumen['umbral_eficiencia']} por mano.")
+                  f"Umbral de eficiencia: {resumen['umbral_eficiencia']} por mano. "
+                  f"'Ganancia/mano entrenando' = media de toda la curva de aprendizaje (jugando con exploracion).")
     ruta.with_suffix(".md").write_text("\n".join(lineas), encoding="utf-8")
     # LaTeX (para la memoria; necesita \usepackage{booktabs})
     tex = ["\\begin{tabular}{l" + "r" * len(columnas) + "}", "\\toprule",
@@ -180,9 +183,10 @@ def main():
         print("figura: ablation")
 
     # 2) Mapas de calor del barrido (si existe)
-    for ruta in sorted((RAIZ / "resultados" / "barrido").glob("*_matriz.json")):
+    # resultados/barrido/ (Q-learning y Double Q-learning) y resultados/barrido_sarsa/ (SARSA)
+    for ruta in sorted((RAIZ / "resultados").glob("barrido*/*_matriz.json")):
         m = json.loads(ruta.read_text(encoding="utf-8"))
-        nombre = "Q-learning" if m["metodo"] == "qlearning" else "Double Q-learning"
+        nombre = NOMBRES_METODOS[m["metodo"]]
         mapa_calor_barrido(m["total_results"], m["alphas"], m["n_intervalos"],
                            f"{nombre}: ganancia en evaluacion (media de {len(m['semillas'])} semillas)",
                            FIGURAS / f"barrido_{m['metodo']}")

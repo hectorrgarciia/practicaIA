@@ -5,12 +5,14 @@ Cada carpeta la genera un script a partir de un archivo de `configs/`. Todas las
 | Carpeta | Configuración | Qué es | Se usa en la memoria |
 |---|---|---|---|
 | `barrido/` | `configs/barrido.yaml` | Barrido α × número de intervalos (2 métodos × 5 × 5 × 3 semillas = 150 entrenamientos de 2 M de manos) | Mapas de calor; elección de α = 0,03 y 4 intervalos |
+| `barrido_sarsa/` | `configs/barrido_sarsa.yaml` | El mismo barrido para SARSA (75 entrenamientos) | Mapa de calor de SARSA; confirma α = 0,03 y 4 intervalos |
 | `prueba_b_qlearning/` | `configs/prueba_b_qlearning.yaml` | **Experimento principal**: Q-learning, configuración B (20 M de manos, 5 semillas) | Resultados principales |
 | `prueba_b_double_qlearning/` | `configs/prueba_b_double_qlearning.yaml` | **Experimento principal**: Double Q-learning, configuración B | Resultados principales |
+| `prueba_b_sarsa/` | `configs/prueba_b_sarsa.yaml` | **Experimento principal**: SARSA, configuración B (comparación pedida por el profesor) | Resultados principales; SARSA frente a Q-learning |
 | `prueba_b_ablation_sin_contador/` | `configs/prueba_b_ablation_sin_contador.yaml` | **Experimento principal**: ablation (Q-learning sin contador), configuración B | Ablation |
-| `evaluacion_final/` | `configs/evaluacion.yaml` | Evaluación voraz de los 3 agentes de la configuración B y los 4 baselines en las mismas condiciones | Tabla final |
+| `evaluacion_final/` | `configs/evaluacion.yaml` | Evaluación voraz de los 4 agentes de la configuración B (3 métodos y el ablation) y los 4 baselines en las mismas condiciones | Tabla final |
 | `qlearning_base/`, `double_qlearning_base/`, `ablation_sin_contador/` | `configs/qlearning.yaml`, `configs/double_qlearning.yaml`, `configs/ablation_sin_contador.yaml` | Primera ejecución (α = 0,01, 8 intervalos, 3 M de manos) | Discusión: con 8 intervalos, el agente sin contador ganaba al que lo tenía (maldición de la dimensionalidad) |
-| `prueba_alfa_decreciente_qlearning/`, `prueba_alfa_decreciente_double_qlearning/` | `configs/prueba_alfa_decreciente_*.yaml` | Prueba complementaria: α decreciente de 0,03 a 0,001, 60 M de manos (**no visto en clase**) | Discusión y trabajo futuro |
+| `prueba_alfa_decreciente_qlearning/`, `prueba_alfa_decreciente_double_qlearning/`, `prueba_alfa_decreciente_sarsa/` | `configs/prueba_alfa_decreciente_*.yaml` | Prueba complementaria: α decreciente de 0,03 a 0,001, 60 M de manos (**no visto en clase**) | Discusión y trabajo futuro |
 
 ## Contenido de cada carpeta de entrenamiento
 
