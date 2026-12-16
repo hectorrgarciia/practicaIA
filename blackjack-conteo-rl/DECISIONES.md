@@ -233,3 +233,16 @@ Configuraciones: `configs/prueba_alfa_decreciente_qlearning.yaml` y `configs/pru
 **Conclusión para la memoria:** en este entorno, on-policy u off-policy cambia **cuánto se pierde mientras se aprende** (SARSA es el más prudente), pero no el resultado final. **Double Q-learning sigue siendo el mejor agente** en evaluación y en eficiencia de muestras.
 
 **Nueva métrica:** para que esta diferencia se vea en la tabla final, `evaluar.py` calcula ahora la "ganancia por mano entrenando": la media de toda la curva de aprendizaje, es decir, lo que gana el agente mientras aprende, con exploración. Sale de los `curva.csv` que ya existían, así que no hace falta volver a entrenar nada.
+
+### 4.5. Intento de que el agente gane (descartado, 13–16-12-2026)
+**Contexto:** en un correo se preguntó al profesor si dejar el objetivo como "el agente aprende pero no gana" o intentar que ganara. Mientras llegaba su respuesta se probaron tres mejoras, solo con Double Q-learning (5 semillas, evaluación voraz de 2 M de manos):
+
+| Versión | Cambio | Ganancia por mano |
+|---|---|---|
+| M1 | **Tabla de juego compartida:** en la fase de juego, Q por unidad apostada y sin la apuesta en el estado (la mejor jugada es la misma con 1 que con 32) | −0,022 |
+| M2 | M1 + α decreciente (60 M de manos) | −0,010 |
+| M3 | M2 + la fase de apuesta sigue explorando un 10 % hasta el final | −0,009 (igual que la estrategia básica; 2 de 5 semillas suben a 4–8 con contador alto) |
+
+**Ninguna gana al casino.** El valor de las apuestas grandes sigue siendo poco fiable porque se prueban pocas veces.
+
+**Decisión:** el profesor respondió *"Si no consigues tu objetivo de contar cartas, déjalo como lo tienes pues ya nos estamos acercando a la fecha límite"*. Por eso se **descarta este código** y el trabajo queda como está, con los tres métodos. La idea de M1 queda como **trabajo futuro** en la memoria. Una continuación natural sería compartir también la fase de apuesta: un único valor por intervalo del contador, de modo que apostar b valga b × ese valor.

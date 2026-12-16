@@ -2,3 +2,9 @@
 __pycache__/
 .pytest_cache/
 *.pyc
+
+# Archivos auxiliares de LaTeX
+memoria/*.aux
+memoria/*.log
+memoria/*.out
+memoria/*.toc

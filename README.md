@@ -6,6 +6,8 @@ Un agente de aprendizaje por refuerzo aprende, sin que nadie le diga las reglas,
 
 Todo el código está en la carpeta [`blackjack-conteo-rl/`](blackjack-conteo-rl/). Cada decisión de diseño y cada experimento, con su motivo y sus datos, está explicado en [`DECISIONES.md`](blackjack-conteo-rl/DECISIONES.md).
 
+La memoria del trabajo (PDF) está en [`blackjack-conteo-rl/memoria/memoria.pdf`](blackjack-conteo-rl/memoria/memoria.pdf).
+
 ---
 
 ## El problema
@@ -206,6 +208,7 @@ blackjack-conteo-rl/
 ├── tests/                   # pruebas automáticas (pytest)
 ├── resultados/              # resultados en bruto (CSV/JSON) y modelos entrenados
 ├── figuras/                 # figuras y tabla de la memoria
+├── memoria/                 # memoria en LaTeX (memoria.tex) y su PDF
 ├── DECISIONES.md            # cada decisión de diseño y cada experimento, con su porqué
 ├── requirements.txt         # dependencias con versiones exactas
 └── ejecutar_todo.ps1        # reproduce los experimentos principales
