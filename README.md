@@ -171,6 +171,7 @@ Qué carpeta de `resultados/` corresponde a cada experimento: [`resultados/READM
 
 ### Otros scripts
 
+- `python scripts/ver_agente.py`: el agente en acción. El agente ya entrenado (Double Q-learning por defecto) juega unas manos en la terminal sin aprender; se ven el contador, la apuesta, cada jugada y dónde se separa de la estrategia básica. Ejemplo: `python scripts/ver_agente.py --manos 5 --pausa 1.5`.
 - `python scripts/jugar.py`: jugar tú mismo en la terminal. Con `--ocultar-contador` puedes practicar contando.
 - `python scripts/comparar_con_gymnasium.py`: comprueba que el entorno juega igual que `Blackjack-v1` con la misma estrategia.
 

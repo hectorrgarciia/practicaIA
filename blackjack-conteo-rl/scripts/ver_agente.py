@@ -1,7 +1,5 @@
 """
-[PRUEBA - pendiente de decidir si se incorpora al trabajo]
-
-El agente en accion: un agente ya entrenado juega unas manos en la terminal y
+El agente en accion (para la exposicion): un agente ya entrenado juega unas manos en la terminal y
 se ve, mano a mano, el contador, cuanto apuesta, que cartas salen, que decide
 y si coincide con la estrategia basica. No entrena nada: lee la tabla Q guardada.
 
