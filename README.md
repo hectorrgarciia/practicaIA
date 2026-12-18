@@ -74,7 +74,7 @@ La tabla completa (porcentaje de manos ganadas, peor racha y manos hasta el umbr
 - **SARSA frente a Q-learning** (on-policy frente a off-policy): **mientras aprende, SARSA pierde mucho menos** (−0,50 por mano frente a −0,68), porque tiene en cuenta sus propios errores de exploración y juega con más prudencia, como en el acantilado de la práctica 6. **Al final, en evaluación voraz, quedan empatados** (−0,031 frente a −0,029), porque con ε = 0,01 la política de SARSA es casi la voraz.
 - **Ninguno aprende a subir la apuesta con el contador alto.** Juegan algo peor que la estrategia básica, y esa diferencia se come la ventaja que da el conteo. Con su propio juego, apostar siempre 1 es lo más rentable.
 - **El ablation** (sin contador) queda empatado con Q-learning: el agente tiene el contador, pero no lo aprovecha.
-- **Prueba complementaria con α decreciente** (0,03 → 0,001, 60 M de manos; no vista en clase). Los agentes juegan casi como la estrategia básica: −0,012 (Q-learning), −0,011 (Double Q-learning) y −0,011 (SARSA) por mano, con un 89–91 % de decisiones iguales. Aun así siguen apostando 1. Ver la figura `comparacion_alfa`.
+- **Prueba complementaria con α decreciente** (0,03 → 0,001, 60 M de manos; no vista en clase). Los agentes juegan casi como la estrategia básica: −0,012 (Q-learning), −0,011 (Double Q-learning) y −0,011 (SARSA) por mano, con un 89–91 % de decisiones iguales. Aun así casi siempre apuestan 1 (solo 2 semillas de Q-learning suben algo con contador entre 2 y 5). Ver la figura `comparacion_alfa`.
 
 ---
 
