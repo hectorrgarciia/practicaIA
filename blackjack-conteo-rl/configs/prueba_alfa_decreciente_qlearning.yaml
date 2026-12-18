@@ -1,4 +1,4 @@
-# PRUEBA (no es el experimento principal; ver DECISIONES.md): la configuracion B con
+# PRUEBA (no es el experimento principal): la configuracion B con
 #   - alfa decreciente: de 0.03 a 0.001 (igual que epsilon decae). NO visto en clase.
 #   - 60 millones de manos en lugar de 20.
 # Objetivo: ver si el agente llega a jugar casi como la estrategia basica y, entonces, a apostar segun el contador.

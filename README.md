@@ -4,7 +4,7 @@ Trabajo de la asignatura **Introducción a la Inteligencia Artificial** (Grado e
 
 Un agente de aprendizaje por refuerzo aprende, sin que nadie le diga las reglas, a **jugar** al Blackjack (pedir, plantarse o doblar) y a **decidir cuánto apostar según el contador de cartas Hi-Lo**, con el objetivo de maximizar el beneficio. Se comparan tres métodos tabulares, **Q-learning**, **Double Q-learning** y **SARSA**, con varios jugadores de referencia (baselines).
 
-Todo el código está en la carpeta [`blackjack-conteo-rl/`](blackjack-conteo-rl/). Cada decisión de diseño y cada experimento, con su motivo y sus datos, está explicado en [`DECISIONES.md`](blackjack-conteo-rl/DECISIONES.md).
+Todo el código está en la carpeta [`blackjack-conteo-rl/`](blackjack-conteo-rl/).
 
 La memoria del trabajo (PDF) está en [`blackjack-conteo-rl/memoria/memoria.pdf`](blackjack-conteo-rl/memoria/memoria.pdf).
 
@@ -74,7 +74,7 @@ La tabla completa (porcentaje de manos ganadas, peor racha y manos hasta el umbr
 - **SARSA frente a Q-learning** (on-policy frente a off-policy): **mientras aprende, SARSA pierde mucho menos** (−0,50 por mano frente a −0,68), porque tiene en cuenta sus propios errores de exploración y juega con más prudencia, como en el acantilado de la práctica 6. **Al final, en evaluación voraz, quedan empatados** (−0,031 frente a −0,029), porque con ε = 0,01 la política de SARSA es casi la voraz.
 - **Ninguno aprende a subir la apuesta con el contador alto.** Juegan algo peor que la estrategia básica, y esa diferencia se come la ventaja que da el conteo. Con su propio juego, apostar siempre 1 es lo más rentable.
 - **El ablation** (sin contador) queda empatado con Q-learning: el agente tiene el contador, pero no lo aprovecha.
-- **Prueba complementaria con α decreciente** (0,03 → 0,001, 60 M de manos; no vista en clase). Los agentes juegan casi como la estrategia básica: −0,012 (Q-learning), −0,011 (Double Q-learning) y −0,011 (SARSA) por mano, con un 89–91 % de decisiones iguales. Aun así siguen apostando 1. Ver la figura `comparacion_alfa` y `DECISIONES.md`, apartado 4.3.
+- **Prueba complementaria con α decreciente** (0,03 → 0,001, 60 M de manos; no vista en clase). Los agentes juegan casi como la estrategia básica: −0,012 (Q-learning), −0,011 (Double Q-learning) y −0,011 (SARSA) por mano, con un 89–91 % de decisiones iguales. Aun así siguen apostando 1. Ver la figura `comparacion_alfa`.
 
 ---
 
@@ -210,7 +210,6 @@ blackjack-conteo-rl/
 ├── resultados/              # resultados en bruto (CSV/JSON) y modelos entrenados
 ├── figuras/                 # figuras y tabla de la memoria
 ├── memoria/                 # memoria en LaTeX (memoria.tex) y su PDF
-├── DECISIONES.md            # cada decisión de diseño y cada experimento, con su porqué
 ├── requirements.txt         # dependencias con versiones exactas
 └── ejecutar_todo.ps1        # reproduce los experimentos principales
 ```

@@ -8,3 +8,7 @@ memoria/*.aux
 memoria/*.log
 memoria/*.out
 memoria/*.toc
+
+# Registro personal de decisiones (solo local)
+DECISIONES.md
+.Rhistory

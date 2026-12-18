@@ -1,4 +1,4 @@
-# Reproduce los experimentos PRINCIPALES de la memoria, en orden (ver DECISIONES.md).
+# Reproduce los experimentos PRINCIPALES de la memoria, en orden.
 # Ejecutar desde la raiz del proyecto (PowerShell):   .\ejecutar_todo.ps1
 # Tiempo aproximado en un i7-13620H (16 hilos): unos 80-90 minutos en total.
 

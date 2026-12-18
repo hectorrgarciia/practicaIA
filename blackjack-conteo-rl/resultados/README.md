@@ -1,6 +1,6 @@
 # Resultados en bruto
 
-Cada carpeta la genera un script a partir de un archivo de `configs/`. Todas las cifras de la memoria salen de aquí. La historia completa de cada experimento está en [`DECISIONES.md`](../DECISIONES.md).
+Cada carpeta la genera un script a partir de un archivo de `configs/`. Todas las cifras de la memoria salen de aquí.
 
 | Carpeta | Configuración | Qué es | Se usa en la memoria |
 |---|---|---|---|

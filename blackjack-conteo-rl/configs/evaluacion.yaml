@@ -5,7 +5,7 @@
 
 nombre: evaluacion_final
 
-# Experimento principal: configuracion B (hiperparametros elegidos con el barrido; ver DECISIONES.md).
+# Experimento principal: configuracion B (hiperparametros elegidos con el barrido).
 # Carpetas de resultados/ con agentes ya entrenados (la etiqueta es la que sale en tablas y figuras).
 experimentos:
   - {nombre: prueba_b_qlearning, etiqueta: Q-learning}
@@ -27,7 +27,7 @@ manos: 2000000          # por semilla. La ventaja es ~1 %, hacen falta muchas ma
 # de aprendizaje alcanza este umbral. Se fija ANTES de ver los resultados (apartado 6.3).
 umbral_eficiencia: -0.05
 
-# Prueba complementaria (no vista en clase; ver DECISIONES.md 4.3): alfa fijo frente a alfa decreciente.
+# Prueba complementaria (no vista en clase): alfa fijo frente a alfa decreciente.
 # Solo la usa figuras.py (figura comparacion_alfa), y solo si esos experimentos estan entrenados.
 comparacion_alfa:
   - {etiqueta: Q-learning, fijo: prueba_b_qlearning, decreciente: prueba_alfa_decreciente_qlearning}

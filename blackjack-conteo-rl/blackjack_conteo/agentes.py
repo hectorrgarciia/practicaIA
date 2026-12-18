@@ -55,7 +55,7 @@ class QLearning:
         self.epsilon_max = params.get("epsilon_max", 1.0)
         self.epsilon_min = params.get("epsilon_min", 0.01)
         self.epsilon_percentage = params.get("epsilon_percentage", 0.5)  # % de manos hasta epsilon_min
-        # SOLO PARA LA PRUEBA de alfa decreciente (no visto en clase; ver DECISIONES.md).
+        # SOLO PARA LA PRUEBA de alfa decreciente (no visto en clase).
         # Si no se da alpha_min, alfa es fijo, como en las practicas.
         self.alpha_min = params.get("alpha_min", None)
         self.alpha_percentage = params.get("alpha_percentage", self.epsilon_percentage)

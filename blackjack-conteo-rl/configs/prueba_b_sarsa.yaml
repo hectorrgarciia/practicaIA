@@ -1,8 +1,8 @@
 # SARSA (Tema 6, on-policy) en el experimento principal: MISMA configuracion B que
 # configs/prueba_b_qlearning.yaml; solo cambia el metodo. Pedido por el profesor (13-12-2026)
-# para comparar on-policy (SARSA) con off-policy (Q-learning) en este entorno. Ver DECISIONES.md 4.4.
+# para comparar on-policy (SARSA) con off-policy (Q-learning) en este entorno.
 #
-# EXPERIMENTO PRINCIPAL ("configuracion B"; ver DECISIONES.md, apartado 4.2).
+# EXPERIMENTO PRINCIPAL ("configuracion B").
 # Nacio como prueba para ver si el agente aprendia a apostar segun el contador si
 #   1) usamos los hiperparametros que eligio el barrido (alfa = 0.03, 4 intervalos),
 #   2) entrenamos mas (20 millones de manos en vez de 3) y

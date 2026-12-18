@@ -1,4 +1,4 @@
-# EXPERIMENTO PRINCIPAL ("configuracion B"; ver DECISIONES.md, apartado 4.2).
+# EXPERIMENTO PRINCIPAL ("configuracion B").
 # Nacio como prueba para ver si el agente aprendia a apostar segun el contador si
 #   1) usamos los hiperparametros que eligio el barrido (alfa = 0.03, 4 intervalos),
 #   2) entrenamos mas (20 millones de manos en vez de 3) y
