@@ -8,7 +8,10 @@ fondo blanco para que se impriman bien en el PDF.
 
 from __future__ import annotations
 
+import re
+
 import matplotlib
+import matplotlib.text
 
 matplotlib.use("Agg")  # dibujar a archivo sin abrir ventanas
 import matplotlib.pyplot as plt  # noqa: E402
@@ -51,8 +54,23 @@ plt.rcParams.update({
 })
 
 
+# En el codigo y en los CSV los textos van sin tildes; en las figuras se ponen al guardar
+TILDES = {"basica": "básica", "Basica": "Básica", "evaluacion": "evaluación", "Numero": "Número",
+          "movil": "móvil", "desviacion": "desviación", "decision": "decisión", "segun": "según",
+          "linea": "línea", "politica": "política", "Politica": "Política", "minima": "mínima"}
+
+
+def _poner_tildes(fig):
+    for texto in fig.findobj(matplotlib.text.Text):
+        contenido = texto.get_text()
+        nuevo = re.sub(r"\b(" + "|".join(TILDES) + r")\b", lambda m: TILDES[m.group(1)], contenido)
+        if nuevo != contenido:
+            texto.set_text(nuevo)
+
+
 def _guardar(fig, ruta):
     """Guarda en PNG (para ver) y PDF (para LaTeX)."""
+    _poner_tildes(fig)
     fig.savefig(ruta.with_suffix(".png"))
     fig.savefig(ruta.with_suffix(".pdf"))
     plt.close(fig)
@@ -275,7 +293,7 @@ def comparacion_alfa(curvas: dict, evaluaciones: dict, coincidencias: dict, refe
     metodos = list(dict.fromkeys(m for m, _ in evaluaciones))
     for eje, datos, titulo, etiqueta_y in (
             (ev, evaluaciones, "b) Ganancia en evaluacion voraz", "Ganancia media por mano (unidades)"),
-            (co, coincidencias, "c) Jugadas iguales a la estrategia basica", "Casillas que coinciden (%)")):
+            (co, coincidencias, "c) Casillas iguales a la estrategia basica", "Casillas que coinciden (%)")):
         for i, metodo in enumerate(metodos):
             for j, variante in enumerate(["fijo", "decreciente"]):
                 valores = np.asarray(datos.get((metodo, variante), []), dtype=float)

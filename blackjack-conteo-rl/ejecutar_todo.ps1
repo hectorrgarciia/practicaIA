@@ -26,6 +26,7 @@ $python = ".\.venv\Scripts\python.exe"
 & $python scripts\tabla_intervalos.py
 
 # Experimentos complementarios (no forman parte del pipeline principal):
+#   - Estrategia basica con y sin doblar: scripts\sin_doblar.py
 #   - Apuesta mientras aprende (por que SARSA pierde menos al entrenar):
 #       scripts\apuesta_mientras_aprende.py
 #   - Comparacion con Blackjack-v1 de Gymnasium: scripts\comparar_con_gymnasium.py

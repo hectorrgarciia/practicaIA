@@ -1,6 +1,7 @@
 """
 ¿Por que SARSA pierde menos mientras aprende? Mide, DURANTE el entrenamiento,
-cuanto apuesta cada metodo y cuanto pierde por unidad apostada.
+cuanto apuesta cada metodo y cuanto pierde por unidad apostada
+(apuesta inicial, sin lo que se anade al doblar).
 
 Entrena cada metodo con la configuracion del experimento principal, pero con
 2 millones de manos (el calendario de epsilon se ajusta a esa duracion) y

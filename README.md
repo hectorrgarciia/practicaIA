@@ -1,4 +1,4 @@
-# ¿Puede un agente aprender a explotar el conteo de cartas en el Blackjack?
+# ¿Puede un agente aprender a contar cartas en el Blackjack?
 
 Trabajo de la asignatura **Introducción a la Inteligencia Artificial** (Grado en Ciencia de Datos e IA, Universidad Miguel Hernández, curso 2026/27).
 
@@ -16,7 +16,7 @@ El entorno parte de `Blackjack-v1` de [Gymnasium](https://gymnasium.farama.org/)
 
 1. **Zapato finito de 4 barajas**, que se conserva entre manos y se baraja al consumir el 75 %.
 2. **Apuesta antes de cada mano:** 1, 2, 4, 8, 16 o 32 unidades. La mínima es 1.
-3. **Doblar** con las dos primeras cartas. Sin doblar, contar cartas no da ventaja.
+3. **Doblar** con las dos primeras cartas. Sin doblar, contar cartas casi no da ventaja: con contador ≥ 5 la estrategia básica gana +0,020 por mano doblando y solo +0,004 sin doblar (`scripts/sin_doblar.py`).
 4. **Contador real Hi-Lo** (contador ÷ barajas que quedan) en la observación, agrupado en intervalos.
 
 ### Formulación como MDP
@@ -57,7 +57,7 @@ Configuración principal (llamada **"configuración B"**). α y el número de in
 
 Evaluación voraz (ε = 0) de 2 millones de manos por semilla, con zapatos distintos a los de entrenamiento:
 
-| Jugador | Ganancia por mano (media ± desv. entre semillas) | Por cada 100 unidades apostadas | Apuesta media | Ganancia por mano mientras aprende |
+| Jugador | Ganancia por mano (media ± desv. entre semillas) | Por cada 100 unidades de apuesta inicial | Apuesta media | Ganancia por mano mientras aprende |
 |---|---|---|---|---|
 | Hi-Lo todo o nada | +0,038 ± 0,006 | +0,57 | 6,63 | — |
 | Hi-Lo escalonado | +0,025 ± 0,005 | +0,74 | 3,37 | — |
@@ -70,8 +70,8 @@ Evaluación voraz (ε = 0) de 2 millones de manos por semilla, con zapatos disti
 
 La tabla completa (porcentaje de manos ganadas, peor racha y manos hasta el umbral) está en [`figuras/tabla_final.md`](blackjack-conteo-rl/figuras/tabla_final.md).
 
-- Los tres agentes aprenden a jugar de forma parecida a la estrategia básica: coinciden en alrededor del 80 % de las casillas de la tabla de juego. **Double Q-learning es el mejor, por poco**: su ventaja media sobre Q-learning (0,003) es menor que la desviación entre semillas, pero pierde menos en 4 de las 5 semillas y alcanza antes el umbral de −0,05 por mano (13,2 M de manos, frente a 14,7 M de SARSA y 15 M de Q-learning).
-- **SARSA frente a Q-learning** (on-policy frente a off-policy): **mientras aprende, SARSA pierde mucho menos** (−0,50 por mano frente a −0,68), porque tiene en cuenta sus propios errores de exploración y es más prudente, como en el acantilado de la práctica 6. Aquí la prudencia está sobre todo en **apostar menos mientras explora**: en un entrenamiento corto de comprobación (2 M de manos, 3 semillas) SARSA apuesta de media 3,05 unidades y Q-learning 3,75, y por unidad apostada pierden casi lo mismo (−0,19 y −0,20). Lo mide `scripts/apuesta_mientras_aprende.py`. **Al final, en evaluación voraz, quedan empatados** (−0,031 frente a −0,029), porque con ε = 0,01 la política de SARSA es casi la voraz.
+- Los tres agentes aprenden a jugar de forma parecida a la estrategia básica: coinciden en alrededor del 80 % de las casillas de la tabla de juego. **Double Q-learning da el mejor resultado, pero por poco**: su ventaja media sobre Q-learning (0,003) es menor que la desviación entre semillas y con 5 semillas no es significativa. Pero pierde menos en 4 de las 5 semillas (esas 4 son mejores que todas las de Q-learning), juega mejor con cualquier contador cuando la apuesta es fija (tabla 2 de la memoria) y alcanza antes el umbral de −0,05 por mano (13,2 M de manos, frente a 14,7 M de SARSA y 15 M de Q-learning; esta métrica depende mucho del calendario de ε).
+- **SARSA frente a Q-learning** (on-policy frente a off-policy): **mientras aprende, SARSA pierde mucho menos** (−0,50 por mano frente a −0,68), y la diferencia está sobre todo en **apostar menos mientras explora**: en un entrenamiento corto de comprobación (2 M de manos, 3 semillas) SARSA apuesta de media 3,05 unidades y Q-learning 3,75, y por unidad de apuesta inicial pierden casi lo mismo (−0,19 y −0,20). Lo mide `scripts/apuesta_mientras_aprende.py`. Double Q-learning, que es off-policy, también apuesta menos (3,08), así que caben dos explicaciones sin medir cuál pesa más: que SARSA tiene en cuenta sus errores de exploración (como en el acantilado de la práctica 6) o que Q-learning sobreestima el valor de las apuestas grandes al tomar el máximo de valores con ruido. **Al final, en evaluación voraz, quedan empatados** (−0,031 frente a −0,029), porque con ε = 0,01 la política de SARSA es casi la voraz.
 - **Ninguno aprende a subir la apuesta con el contador alto.** Juegan algo peor que la estrategia básica, y esa diferencia se come la ventaja que da el conteo. Con su propio juego, apostar siempre 1 es lo más rentable.
 - **El ablation** (sin contador) queda empatado con Q-learning: el agente tiene el contador, pero no lo aprovecha.
 - **Prueba complementaria con α decreciente** (0,03 → 0,001, 60 M de manos; no vista en clase). Los agentes juegan casi como la estrategia básica: −0,012 (Q-learning), −0,011 (Double Q-learning) y −0,011 (SARSA) por mano, con un 89–91 % de casillas iguales. Aun así casi siempre apuestan 1 (solo 2 semillas de Q-learning suben algo con contador entre 2 y 5). Ver la figura `comparacion_alfa`.
@@ -175,6 +175,7 @@ Qué carpeta de `resultados/` corresponde a cada experimento: [`resultados/READM
 - `python scripts/jugar.py`: jugar tú mismo en la terminal. Con `--ocultar-contador` puedes practicar contando.
 - `python scripts/tabla_intervalos.py`: la tabla 2 de la memoria (ganancia por mano en cada intervalo del contador, con apuesta fija de 1). Guarda `resultados/evaluacion_final/ganancia_por_intervalo.csv` (unos minutos).
 - `python scripts/comparar_con_gymnasium.py`: comprueba que el entorno juega igual que `Blackjack-v1` con la misma estrategia (pedir hasta 17): con 4 barajas da −0,056 por mano, y `Blackjack-v1` con natural 3:2, −0,058.
+- `python scripts/sin_doblar.py`: juega la estrategia básica con y sin doblar (apuesta 1) y mide la ganancia en cada intervalo del contador. Muestra que sin doblar el conteo casi no da ventaja. Guarda `resultados/sin_doblar/ganancia_por_intervalo.csv` (unos minutos).
 - `python scripts/apuesta_mientras_aprende.py`: mide cuánto apuesta cada método mientras aprende y cuánto pierde por unidad apostada (explica por qué SARSA pierde menos mientras aprende). Guarda `resultados/apuesta_mientras_aprende/resumen.csv` (unos minutos).
 
 ### Coste y hardware
@@ -221,7 +222,7 @@ blackjack-conteo-rl/
 En evaluación (política voraz, ε = 0, con zapatos distintos a los de entrenamiento) se miden:
 
 - Ganancia media por mano (media ± desviación típica entre semillas).
-- Ganancia por cada 100 unidades apostadas.
+- Ganancia por cada 100 unidades de apuesta inicial (sin contar lo que se añade al doblar).
 - Porcentaje de manos ganadas.
 - Apuesta media.
 - Peor racha (máxima caída del saldo).

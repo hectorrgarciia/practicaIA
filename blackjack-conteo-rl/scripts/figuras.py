@@ -6,14 +6,15 @@ a partir de los resultados guardados. No entrena ni simula nada.
 Uso (desde la raiz del proyecto), despues de entrenar.py, barrido.py y evaluar.py:
     python scripts/figuras.py configs/evaluacion.yaml
 
-Que se guarda en figuras/ (PNG para ver y PDF para LaTeX):
-    curvas_aprendizaje        figura 1: curvas de los 2 metodos + baselines
-    barrido_<metodo>          figura 2: mapa de calor del barrido (si se ha hecho)
-    tabla_final.md / .tex     tabla 3: todas las metricas de evaluacion
-    politica_apuesta          figura 4a: apuesta elegida segun el contador
-    politica_juego_<metodo>   figura 4b: como juega el agente frente a la estrategia basica
-    ablation                  extra: Q-learning con y sin contador
-    comparacion_alfa          extra: alfa fijo frente a alfa decreciente (si se ha hecho esa prueba)
+Que se guarda en figuras/ (PNG para ver y PDF para LaTeX). Numeracion de la memoria:
+    curvas_aprendizaje        figura 1: curvas de los 3 metodos + baselines
+    tabla_final.md / .tex     tabla 1: todas las metricas de evaluacion
+    barrido_<metodo>          figura 2: mapa de calor del barrido de cada metodo
+    politica_apuesta          figura 3: apuesta elegida segun el contador
+    politica_juego_<metodo>   figura 4 (anexo): como juega el agente frente a la estrategia basica
+    comparacion_alfa          figura 5 (anexo): alfa fijo frente a alfa decreciente
+    ablation                  figura 6 (anexo): Q-learning con y sin contador
+La tabla 2 (ganancia por intervalo del contador) la hace scripts/tabla_intervalos.py.
 """
 
 import argparse
@@ -112,7 +113,7 @@ def formato_manos(n):
 
 def escribir_tabla_final(resumen, ruta):
     columnas = [("Ganancia/mano", lambda r: f"{r['ganancia_media']:+.4f} ± {r['ganancia_desviacion_entre_semillas']:.4f}"),
-                ("Por 100 apostadas", lambda r: f"{r['ganancia_por_100_apostadas']:+.2f}"),
+                ("Por 100 de apuesta inicial", lambda r: f"{r['ganancia_por_100_apostadas']:+.2f}"),
                 ("% manos ganadas", lambda r: f"{100 * r['tasa_victorias']:.1f}"),
                 ("Apuesta media", lambda r: f"{r['apuesta_media']:.2f}"),
                 ("Peor racha", lambda r: f"{r['peor_racha']:.0f}"),

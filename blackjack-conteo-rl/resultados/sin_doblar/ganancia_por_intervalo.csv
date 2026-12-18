@@ -1,0 +1,9 @@
+jugador,intervalo,manos,porcentaje_manos,ganancia_media
+Estrategia basica (con doblar),0,3083724,30.837239999999998,-0.023309316916818756
+Estrategia basica (con doblar),1,5099490,50.9949,-0.006597032252244833
+Estrategia basica (con doblar),2,1381305,13.813049999999999,0.004758543551207011
+Estrategia basica (con doblar),3,435481,4.35481,0.019770093299133602
+Estrategia basica sin doblar,0,3085315,30.853150000000003,-0.035271601116903785
+Estrategia basica sin doblar,1,5099089,50.99089,-0.0211943741323205
+Estrategia basica sin doblar,2,1380423,13.80423,-0.011957566629938795
+Estrategia basica sin doblar,3,435173,4.35173,0.004233948337787501
