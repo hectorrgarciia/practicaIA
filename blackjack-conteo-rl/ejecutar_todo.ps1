@@ -5,7 +5,7 @@
 $python = ".\.venv\Scripts\python.exe"
 
 # 1) Barrido de hiperparametros (alfa x numero de intervalos, los tres metodos).
-#    Su mejor casilla (alfa = 0.03, 4 intervalos) es la que usa el experimento principal.
+#    De aqui salen alfa = 0.03 y 4 intervalos (en Q-learning, casi empatada con alfa = 0.01 y 6).
 & $python scripts\barrido.py configs\barrido.yaml
 & $python scripts\barrido.py configs\barrido_sarsa.yaml    # el mismo barrido para SARSA
 
@@ -21,6 +21,9 @@ $python = ".\.venv\Scripts\python.exe"
 
 # 4) Figuras y tabla final (en figuras/)
 & $python scripts\figuras.py configs\evaluacion.yaml
+
+# 5) Tabla 2 de la memoria: ganancia por intervalo del contador con apuesta fija de 1
+& $python scripts\tabla_intervalos.py
 
 # Experimentos complementarios (no forman parte del pipeline principal):
 #   - Primera ejecucion (alfa = 0.01, 8 intervalos, 3 millones de manos):
