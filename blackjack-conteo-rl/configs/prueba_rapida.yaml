@@ -2,7 +2,7 @@
 # Ejecutar con:  python scripts/entrenar.py configs/prueba_rapida.yaml
 
 nombre: prueba_rapida
-metodo: qlearning        # cambia a double_qlearning para probar el otro metodo
+metodo: qlearning        # o double_qlearning, o sarsa, para probar los otros metodos
 
 entorno:
   n_barajas: 4

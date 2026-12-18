@@ -5,7 +5,7 @@
 # Ejecutar con:  python scripts/entrenar.py configs/qlearning.yaml
 
 nombre: qlearning_base   # carpeta donde se guardan los resultados: resultados/<nombre>/
-metodo: qlearning        # qlearning | double_qlearning
+metodo: qlearning        # qlearning | double_qlearning | sarsa
 
 entorno:
   n_barajas: 4

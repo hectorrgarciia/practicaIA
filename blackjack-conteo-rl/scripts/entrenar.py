@@ -1,5 +1,5 @@
 """
-Entrena un agente (Q-learning o Double Q-learning, segun `metodo` en el YAML)
+Entrena un agente (Q-learning, Double Q-learning o SARSA, segun `metodo` en el YAML)
 una vez por cada semilla, y guarda todo lo necesario para la memoria.
 Equivale a lunar_lander_train.py de la practica 7, pero con la configuracion en
 un YAML y varias semillas.

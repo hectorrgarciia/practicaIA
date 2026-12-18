@@ -286,7 +286,7 @@ def comparacion_alfa(curvas: dict, evaluaciones: dict, coincidencias: dict, refe
     ev.set_ylim(bajo - 0.004, 0.001)  # sitio para las etiquetas de debajo de las barras
     co.set_ylim(0, 105)
     fig.suptitle("Prueba complementaria: α fijo (0,03) frente a α decreciente (0,03 → 0,001)\n"
-                 "Barras: rayada = α fijo (configuracion B), lisa = α decreciente; "
+                 "Barras: rayada = α fijo (experimento principal), lisa = α decreciente; "
                  "linea de error = ±1 desviacion entre semillas; punteada = estrategia basica",
                  fontsize=10, color=TINTA)
     fig.tight_layout()

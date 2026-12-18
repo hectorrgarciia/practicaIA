@@ -48,7 +48,7 @@ Los agentes siguen la estructura de las prácticas de la asignatura (`QLearningD
 
 ## Resultados principales
 
-Configuración principal (llamada **"configuración B"**). Sus hiperparámetros salen del barrido, que da la misma mejor casilla para los tres métodos:
+Configuración principal (llamada **"configuración B"**). α y el número de intervalos salen del barrido: α = 0,03 con 4 intervalos es la mejor casilla en Double Q-learning y SARSA, y en Q-learning queda casi empatada con α = 0,01 y 6 intervalos (−0,030 frente a −0,029, dentro del ruido), así que se usa la misma para los tres. El 80 % de ε y los 20 M de manos se fijaron antes del experimento (el barrido usó el 50 % y 2 M):
 
 - α = 0,03 fijo; γ = 1.
 - ε baja de 1 a 0,01 durante el 80 % del entrenamiento.
@@ -70,7 +70,7 @@ Evaluación voraz (ε = 0) de 2 millones de manos por semilla, con zapatos disti
 
 La tabla completa (porcentaje de manos ganadas, peor racha y manos hasta el umbral) está en [`figuras/tabla_final.md`](blackjack-conteo-rl/figuras/tabla_final.md).
 
-- Los tres agentes aprenden a jugar de forma parecida a la estrategia básica: alrededor del 80 % de las decisiones coinciden. **Double Q-learning es el mejor**: gana más y alcanza antes el umbral de −0,05 por mano (13,2 M de manos, frente a 14,7 M de SARSA y 15 M de Q-learning).
+- Los tres agentes aprenden a jugar de forma parecida a la estrategia básica: alrededor del 80 % de las decisiones coinciden. **Double Q-learning es el mejor, por poco**: su ventaja media sobre Q-learning (0,003) es menor que la desviación entre semillas, pero pierde menos en 4 de las 5 semillas y alcanza antes el umbral de −0,05 por mano (13,2 M de manos, frente a 14,7 M de SARSA y 15 M de Q-learning).
 - **SARSA frente a Q-learning** (on-policy frente a off-policy): **mientras aprende, SARSA pierde mucho menos** (−0,50 por mano frente a −0,68), porque tiene en cuenta sus propios errores de exploración y juega con más prudencia, como en el acantilado de la práctica 6. **Al final, en evaluación voraz, quedan empatados** (−0,031 frente a −0,029), porque con ε = 0,01 la política de SARSA es casi la voraz.
 - **Ninguno aprende a subir la apuesta con el contador alto.** Juegan algo peor que la estrategia básica, y esa diferencia se come la ventaja que da el conteo. Con su propio juego, apostar siempre 1 es lo más rentable.
 - **El ablation** (sin contador) queda empatado con Q-learning: el agente tiene el contador, pero no lo aprovecha.
@@ -173,6 +173,7 @@ Qué carpeta de `resultados/` corresponde a cada experimento: [`resultados/READM
 
 - `python scripts/ver_agente.py`: el agente en acción. El agente ya entrenado (Double Q-learning por defecto) juega unas manos en la terminal sin aprender; se ven el contador, la apuesta, cada jugada y dónde se separa de la estrategia básica. Ejemplo: `python scripts/ver_agente.py --manos 5 --pausa 1.5`.
 - `python scripts/jugar.py`: jugar tú mismo en la terminal. Con `--ocultar-contador` puedes practicar contando.
+- `python scripts/tabla_intervalos.py`: la tabla 2 de la memoria (ganancia por mano en cada intervalo del contador, con apuesta fija de 1). Guarda `resultados/evaluacion_final/ganancia_por_intervalo.csv` (unos minutos).
 - `python scripts/comparar_con_gymnasium.py`: comprueba que el entorno juega igual que `Blackjack-v1` con la misma estrategia.
 
 ### Coste y hardware
