@@ -70,11 +70,11 @@ Evaluación voraz (ε = 0) de 2 millones de manos por semilla, con zapatos disti
 
 La tabla completa (porcentaje de manos ganadas, peor racha y manos hasta el umbral) está en [`figuras/tabla_final.md`](blackjack-conteo-rl/figuras/tabla_final.md).
 
-- Los tres agentes aprenden a jugar de forma parecida a la estrategia básica: alrededor del 80 % de las decisiones coinciden. **Double Q-learning es el mejor, por poco**: su ventaja media sobre Q-learning (0,003) es menor que la desviación entre semillas, pero pierde menos en 4 de las 5 semillas y alcanza antes el umbral de −0,05 por mano (13,2 M de manos, frente a 14,7 M de SARSA y 15 M de Q-learning).
-- **SARSA frente a Q-learning** (on-policy frente a off-policy): **mientras aprende, SARSA pierde mucho menos** (−0,50 por mano frente a −0,68), porque tiene en cuenta sus propios errores de exploración y juega con más prudencia, como en el acantilado de la práctica 6. **Al final, en evaluación voraz, quedan empatados** (−0,031 frente a −0,029), porque con ε = 0,01 la política de SARSA es casi la voraz.
+- Los tres agentes aprenden a jugar de forma parecida a la estrategia básica: coinciden en alrededor del 80 % de las casillas de la tabla de juego. **Double Q-learning es el mejor, por poco**: su ventaja media sobre Q-learning (0,003) es menor que la desviación entre semillas, pero pierde menos en 4 de las 5 semillas y alcanza antes el umbral de −0,05 por mano (13,2 M de manos, frente a 14,7 M de SARSA y 15 M de Q-learning).
+- **SARSA frente a Q-learning** (on-policy frente a off-policy): **mientras aprende, SARSA pierde mucho menos** (−0,50 por mano frente a −0,68), porque tiene en cuenta sus propios errores de exploración y es más prudente, como en el acantilado de la práctica 6. Aquí la prudencia está sobre todo en **apostar menos mientras explora**: en un entrenamiento corto de comprobación (2 M de manos, 3 semillas) SARSA apuesta de media 3,05 unidades y Q-learning 3,75, y por unidad apostada pierden casi lo mismo (−0,19 y −0,20). Lo mide `scripts/apuesta_mientras_aprende.py`. **Al final, en evaluación voraz, quedan empatados** (−0,031 frente a −0,029), porque con ε = 0,01 la política de SARSA es casi la voraz.
 - **Ninguno aprende a subir la apuesta con el contador alto.** Juegan algo peor que la estrategia básica, y esa diferencia se come la ventaja que da el conteo. Con su propio juego, apostar siempre 1 es lo más rentable.
 - **El ablation** (sin contador) queda empatado con Q-learning: el agente tiene el contador, pero no lo aprovecha.
-- **Prueba complementaria con α decreciente** (0,03 → 0,001, 60 M de manos; no vista en clase). Los agentes juegan casi como la estrategia básica: −0,012 (Q-learning), −0,011 (Double Q-learning) y −0,011 (SARSA) por mano, con un 89–91 % de decisiones iguales. Aun así casi siempre apuestan 1 (solo 2 semillas de Q-learning suben algo con contador entre 2 y 5). Ver la figura `comparacion_alfa`.
+- **Prueba complementaria con α decreciente** (0,03 → 0,001, 60 M de manos; no vista en clase). Los agentes juegan casi como la estrategia básica: −0,012 (Q-learning), −0,011 (Double Q-learning) y −0,011 (SARSA) por mano, con un 89–91 % de casillas iguales. Aun así casi siempre apuestan 1 (solo 2 semillas de Q-learning suben algo con contador entre 2 y 5). Ver la figura `comparacion_alfa`.
 
 ---
 
@@ -174,7 +174,8 @@ Qué carpeta de `resultados/` corresponde a cada experimento: [`resultados/READM
 - `python scripts/ver_agente.py`: el agente en acción. El agente ya entrenado (Double Q-learning por defecto) juega unas manos en la terminal sin aprender; se ven el contador, la apuesta, cada jugada y dónde se separa de la estrategia básica. Ejemplo: `python scripts/ver_agente.py --manos 5 --pausa 1.5`.
 - `python scripts/jugar.py`: jugar tú mismo en la terminal. Con `--ocultar-contador` puedes practicar contando.
 - `python scripts/tabla_intervalos.py`: la tabla 2 de la memoria (ganancia por mano en cada intervalo del contador, con apuesta fija de 1). Guarda `resultados/evaluacion_final/ganancia_por_intervalo.csv` (unos minutos).
-- `python scripts/comparar_con_gymnasium.py`: comprueba que el entorno juega igual que `Blackjack-v1` con la misma estrategia.
+- `python scripts/comparar_con_gymnasium.py`: comprueba que el entorno juega igual que `Blackjack-v1` con la misma estrategia (pedir hasta 17): con 4 barajas da −0,056 por mano, y `Blackjack-v1` con natural 3:2, −0,058.
+- `python scripts/apuesta_mientras_aprende.py`: mide cuánto apuesta cada método mientras aprende y cuánto pierde por unidad apostada (explica por qué SARSA pierde menos mientras aprende). Guarda `resultados/apuesta_mientras_aprende/resumen.csv` (unos minutos).
 
 ### Coste y hardware
 

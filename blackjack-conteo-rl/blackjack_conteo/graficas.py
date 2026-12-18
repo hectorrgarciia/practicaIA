@@ -21,7 +21,7 @@ COLORES = {
     "Double Q-learning": "#f47230",
     "SARSA": "#8e5bd8",
     "Hi-Lo escalonado": "#00b894",
-    "Hi-Lo todo o nada": "#f2a600",
+    "Hi-Lo todo o nada": "#4a4a4a",  # gris oscuro: que no se confunda con Double Q-learning
 }
 # Nombre legible de cada metodo (clave de METODOS en agentes.py)
 NOMBRES_METODOS = {"qlearning": "Q-learning", "double_qlearning": "Double Q-learning", "sarsa": "SARSA"}
@@ -124,18 +124,23 @@ def mapa_calor_barrido(matriz, alphas, n_intervalos, titulo, ruta):
     """matriz[i][j] = ganancia media en evaluacion con alphas[i] y n_intervalos[j]."""
     matriz = np.asarray(matriz)
     fig, ax = plt.subplots(figsize=(6, 4.4))
-    im = ax.imshow(matriz, cmap=AZULES, aspect="auto")
+    # Escala de color recortada en -0,10: si no, la mandan las casillas muy malas de alfa = 0,001
+    # y las casillas buenas se ven todas iguales. Los valores exactos van escritos en cada casilla.
+    minimo_color = max(np.nanmin(matriz), -0.10)
+    im = ax.imshow(np.maximum(matriz, minimo_color), cmap=AZULES, aspect="auto",
+                   vmin=minimo_color, vmax=np.nanmax(matriz))
     ax.set_yticks(range(len(alphas)), labels=[f"{a:g}" for a in alphas])
     ax.set_xticks(range(len(n_intervalos)), labels=[str(n) for n in n_intervalos])
     ax.spines[:].set_visible(False)
-    umbral = np.nanmin(matriz) + 0.6 * (np.nanmax(matriz) - np.nanmin(matriz))
+    umbral = minimo_color + 0.6 * (np.nanmax(matriz) - minimo_color)
     for i in range(len(alphas)):
         for j in range(len(n_intervalos)):
             valor = matriz[i, j]
-            ax.text(j, i, f"{valor:+.3f}", ha="center", va="center", fontsize=9,
+            ax.text(j, i, f"{valor:+.3f}", ha="center", va="center", fontsize=11,
                     color="white" if valor >= umbral else TINTA)
-    barra = fig.colorbar(im, ax=ax)
+    barra = fig.colorbar(im, ax=ax, extend="min" if np.nanmin(matriz) < minimo_color else "neither")
     barra.set_label("Ganancia media por mano (unidades)")
+    ax.tick_params(labelsize=11)
     barra.outline.set_visible(False)
     ax.set_title(titulo)
     ax.set_xlabel("Numero de intervalos del contador real")
@@ -155,15 +160,27 @@ def politica_apuesta(apuestas: dict, etiquetas_intervalos, ruta, titulo):
     for k, (nombre, matriz) in enumerate(apuestas.items()):
         matriz = np.atleast_2d(np.asarray(matriz, dtype=float))
         color = COLORES.get(nombre, TINTA)
-        desplazamiento = (k - (len(apuestas) - 1) / 2) * 0.08  # para que no se tapen
+        desplazamiento = (k - (len(apuestas) - 1) / 2) * 0.12  # para que no se tapen
         if matriz.shape[0] > 1:
             for fila in matriz:
-                ax.scatter(x + desplazamiento, fila, color=color, alpha=0.25, s=14, linewidths=0)
+                ax.scatter(x + desplazamiento, fila, color=color, alpha=0.6, s=28, linewidths=0, zorder=4)
             etiqueta = f"{nombre} (mediana de {matriz.shape[0]} semillas)"
         else:
             etiqueta = nombre
-        ax.plot(x + desplazamiento, np.median(matriz, axis=0), color=color, linewidth=1.8,
+        mediana = np.median(matriz, axis=0)
+        ax.plot(x + desplazamiento, mediana, color=color, linewidth=1.8,
                 marker=marcadores[k % len(marcadores)], markersize=6, label=etiqueta)
+        # Si alguna semilla se separa de la mediana, se senala con una flecha
+        if matriz.shape[0] > 1:
+            for j in range(len(x)):
+                distintas = matriz[:, j] != mediana[j]
+                if distintas.any():
+                    n = int(distintas.sum())
+                    ax.annotate(f"{n} semilla{'s' if n > 1 else ''} de {nombre}\napuesta {matriz[distintas, j].max():.0f}",
+                                xy=(x[j] + desplazamiento, matriz[distintas, j].max()),
+                                xytext=(x[j] - 0.9, 2.6),
+                                color=color, fontsize=9, ha="center",
+                                arrowprops=dict(arrowstyle="->", color=color, linewidth=1.2))
     ax.set_yscale("log", base=2)
     ax.set_yticks([1, 2, 4, 8, 16, 32], labels=["1", "2", "4", "8", "16", "32"])
     ax.set_xticks(x, labels=etiquetas_intervalos)

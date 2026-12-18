@@ -26,6 +26,9 @@ $python = ".\.venv\Scripts\python.exe"
 & $python scripts\tabla_intervalos.py
 
 # Experimentos complementarios (no forman parte del pipeline principal):
+#   - Apuesta mientras aprende (por que SARSA pierde menos al entrenar):
+#       scripts\apuesta_mientras_aprende.py
+#   - Comparacion con Blackjack-v1 de Gymnasium: scripts\comparar_con_gymnasium.py
 #   - Primera ejecucion (alfa = 0.01, 8 intervalos, 3 millones de manos):
 #       configs\qlearning.yaml, configs\double_qlearning.yaml, configs\ablation_sin_contador.yaml
 #   - Prueba de alfa decreciente (no visto en clase), 60 millones de manos:

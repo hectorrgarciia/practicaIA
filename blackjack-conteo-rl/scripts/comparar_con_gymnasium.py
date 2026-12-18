@@ -63,6 +63,7 @@ if __name__ == "__main__":
     for nombre, f in [
         ("Gymnasium por defecto (sab=True, natural 1:1)", lambda: jugar_gymnasium()),
         ("Gymnasium sab=False, natural=True (3:2)", lambda: jugar_gymnasium(sab=False, natural=True)),
+        ("Nuestro entorno, 4 barajas (el del trabajo)", lambda: jugar_nuestro(4)),
         ("Nuestro entorno, 6 barajas", lambda: jugar_nuestro(6)),
         ("Nuestro entorno, 100 barajas (casi infinita)", lambda: jugar_nuestro(100)),
         ("Nuestro entorno, 100 barajas, natural 1:1", lambda: jugar_nuestro(100, 1.0)),

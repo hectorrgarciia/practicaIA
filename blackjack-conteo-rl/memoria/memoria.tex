@@ -50,7 +50,7 @@
 
 % ---------------------------------------------------------------- 1
 \section{Introducción}
-Mi idea inicial era que un agente aprendiera a contar cartas y a apostar según el contador para ganarle al casino. En el Blackjack se puede: jugando con la \emph{estrategia básica} (la mejor jugada para cada mano), el casino solo conserva menos del 1\,\% de lo apostado (tabla~\ref{tab:final}), y como las cartas que ya han salido cambian las probabilidades de las que quedan, contando cartas y apostando más cuando el mazo es favorable se le gana \cite{thorp}. El sistema de conteo más conocido es el Hi-Lo: las cartas 2--6 suman $+1$, las 7--9 suman $0$ y los 10, figuras y ases restan $1$. El \emph{contador real} es ese contador dividido entre las barajas que quedan.
+Mi idea inicial era que un agente aprendiera a contar cartas y a apostar según el contador para ganarle al casino. En el Blackjack se puede: jugando con la \emph{estrategia básica} (la mejor jugada para cada mano), el casino conserva menos del 1\,\% de lo apostado (tabla~\ref{tab:final}), y como las cartas que ya han salido cambian las probabilidades de las que quedan, contando cartas y apostando más cuando el mazo es favorable se le gana \cite{thorp}. El sistema de conteo más conocido es el Hi-Lo: las cartas 2--6 suman $+1$, las 7--9 suman $0$ y los 10, figuras y ases restan $1$. El \emph{contador real} es ese contador dividido entre las barajas que quedan.
 
 La pregunta es si un agente de aprendizaje por refuerzo descubre por sí solo, solo jugando, las dos cosas que hace un contador de cartas: \textbf{jugar bien} cada mano y \textbf{apostar según el contador}. El problema es pequeño y tiene solución conocida, así que lo que aprende el agente se puede comparar con la estrategia básica y con el Hi-Lo. Se comparan tres métodos tabulares programados desde cero, Q-learning, SARSA y Double Q-learning (este último, no visto en clase), y cuatro jugadores de referencia.
 
@@ -63,7 +63,7 @@ La pregunta es si un agente de aprendizaje por refuerzo descubre por sí solo, s
 (2) una \textbf{apuesta} antes de cada mano: 1, 2, 4, 8, 16 o 32 unidades, como mínimo 1 (quien se sienta a la mesa siempre apuesta);
 (3) la opción de \textbf{doblar} con las dos primeras cartas;
 (4) el \textbf{contador real Hi-Lo} en la observación. La carta tapada del crupier solo cuenta cuando se descubre.
-El blackjack natural paga 3:2 y no se puede dividir. Doblar es necesario: en las simulaciones exploratorias del diseño, sin doblar la estrategia básica no tenía ventaja ni con el contador más alto, y contar no servía de nada. \textbf{Es fiable:} con la misma estrategia (pedir hasta 17) y 500.000 manos, \texttt{Blackjack-v1} da $-0{,}058$ por mano y este entorno, con 6 barajas, $-0{,}056$.
+El blackjack natural paga 3:2 y no se puede dividir. Doblar es necesario: en las simulaciones exploratorias del diseño, sin doblar la estrategia básica no tenía ventaja ni con el contador más alto, y contar no servía de nada. \textbf{Es fiable:} con la misma estrategia (pedir hasta 17) y 500.000 manos, \texttt{Blackjack-v1} configurado con natural 3:2 da $-0{,}058$ por mano y este entorno, con sus 4 barajas, $-0{,}056$ (Gymnasium usa baraja infinita).
 
 \textbf{MDP.} Cada episodio es una mano, con dos fases:
 \begin{itemize}[leftmargin=*]
@@ -91,7 +91,7 @@ Los tres agentes comparten la misma estructura: parámetros en un diccionario, t
 
 \textbf{Double Q-learning}\novisto{} \cite{vanhasselt,sutton} se elige porque Q-learning \emph{sobreestima}: el máximo de estimaciones con ruido sale, en media, demasiado alto. Aquí el ruido es enorme (con una apuesta de 32 una mano da $\pm 32$ o $\pm 64$), y esa sobreestimación podría llevar al agente a creer que apostar fuerte compensa. La diferencia con Q-learning es que hay \textbf{dos tablas}, $Q_A$ y $Q_B$. En cada paso se elige una al azar para actualizarla (arriba, $Q_A$; el caso de $Q_B$ es simétrico). La tabla que se actualiza \emph{elige} la mejor acción siguiente, y la otra dice \emph{cuánto vale}. Así, un valor inflado por suerte en una tabla no se confirma con la otra. Para actuar se usa $Q_A+Q_B$.
 
-\textbf{Baselines.} (1) \emph{Aleatorio}: apuesta y juega al azar. (2) \emph{Estrategia básica}: la tabla publicada para 4--8 barajas, sin dividir, apostando siempre 1; mide lo que vale jugar bien sin contar. (3) \emph{Hi-Lo escalonado}: estrategia básica y apuesta 1 con contador 0 o menor, y desde $+1$ apuesta 2, 4, 8, 16 y 32 según sube el contador. (4) \emph{Hi-Lo todo o nada}: estrategia básica y apuesta 1 o 32 (32 desde $+2$). Los dos Hi-Lo juegan igual que la estrategia básica, así que la diferencia con ella mide solo \emph{apostar bien}.
+\textbf{Baselines.} (1) \emph{Aleatorio}: apuesta y juega al azar. (2) \emph{Estrategia básica}: la tabla publicada para 4--8 barajas \cite{wizard}, sin dividir, apostando siempre 1; mide lo que vale jugar bien sin contar. (3) \emph{Hi-Lo escalonado}: estrategia básica y apuesta 1 con contador 0 o menor, y desde $+1$ apuesta 2, 4, 8, 16 y 32 según sube el contador. (4) \emph{Hi-Lo todo o nada}: estrategia básica y apuesta 1 o 32 (32 desde $+2$). Los dos Hi-Lo juegan igual que la estrategia básica, así que la diferencia con ella mide solo \emph{apostar bien}.
 
 % ---------------------------------------------------------------- 4
 \section{Diseño experimental}\label{sec:diseno}
@@ -99,9 +99,9 @@ Los tres agentes comparten la misma estructura: parámetros en un diccionario, t
 
 \textbf{Experimento principal.} Con $\alpha = 0{,}03$ fijo, 4 intervalos, $\gamma = 1$ y $\varepsilon$ de 1 a 0,01 con decaimiento geométrico hasta el 80\,\% del entrenamiento. El 80\,\% y los 20 millones de manos no salen del barrido (que usó el 50\,\% y 2 millones): se fijaron antes del experimento para explorar más tiempo y dar más manos a las situaciones raras (contador alto). Cada método se entrena \textbf{20 millones de manos} con \textbf{5 semillas} (0--4). El presupuesto de 20 millones de manos es el criterio de parada y se fijó antes del experimento. Todos los métodos se entrenan y evalúan en las mismas condiciones.
 
-\textbf{Evaluación.} Separada del entrenamiento: política voraz ($\varepsilon = 0$), sin aprender, con 2 millones de manos por semilla y con zapatos distintos a los de entrenamiento (semillas 20000--20004). Los baselines juegan exactamente al mismo juego.
+\textbf{Evaluación.} Separada del entrenamiento: política voraz ($\varepsilon = 0$), sin aprender, con 2 millones de manos por semilla y con zapatos distintos a los de entrenamiento (semillas 20000--20004). Los baselines se evalúan en el mismo entorno y con los mismos zapatos.
 
-\textbf{Métricas.} Ganancia por mano: media $\pm$ desviación típica entre las 5 semillas. También se miden la ganancia por cada 100 unidades apostadas, el porcentaje de manos ganadas (la ``tasa de éxito''), la apuesta media, la peor racha (máxima caída del saldo) y la ganancia por mano \emph{mientras aprende} (media de toda la curva de aprendizaje). La eficiencia de muestras se mide como las manos hasta que la media móvil de la curva alcanza $-0{,}05$ por mano, un umbral fijado de antemano. Para el coste se registran el tiempo y el hardware.
+\textbf{Métricas.} Ganancia por mano: media $\pm$ desviación típica entre las 5 semillas. También se miden la ganancia por cada 100 unidades apostadas, el porcentaje de manos ganadas (la ``tasa de éxito''), la apuesta media, la peor racha (máxima caída del saldo) y la ganancia por mano \emph{mientras aprende} (media de toda la curva de aprendizaje). La eficiencia de muestras se mide como las manos hasta que la media móvil de la curva alcanza $-0{,}05$ por mano, un umbral fijado de antemano (con el mismo calendario de $\varepsilon$ para todos). Para el coste se registran el tiempo y el hardware.
 
 \textbf{Estudio de ablación.} El mismo Q-learning, pero \emph{sin ver el contador} (un único intervalo), para medir qué aporta el contador.
 
@@ -112,13 +112,13 @@ Los tres agentes comparten la misma estructura: parámetros en un diccionario, t
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{curvas_aprendizaje}
-\caption{Los tres agentes pasan de perder unas 4 unidades por mano al principio a perder unas 0,03, pero ninguno llega a los Hi-Lo. Ganancia media por bloque de 500.000 manos jugando con exploración (media de 5 semillas; banda: $\pm 1$ desviación); líneas grises: baselines en evaluación voraz. A la derecha, la segunda mitad ampliada.}
+\caption{Los tres agentes pasan de perder unas 4 unidades por mano al principio a perder unas 0,03, pero ninguno llega a los Hi-Lo. Ganancia media por bloque de 500.000 manos jugando con exploración (media de 5 semillas; banda: $\pm 1$ desviación); media móvil de 3 bloques; líneas grises: baselines en evaluación voraz. A la derecha, la segunda mitad ampliada.}
 \label{fig:curvas}
 \end{figure}
 
 \begin{table}[t]
 \centering
-\caption{Ningún agente gana al casino; los dos Hi-Lo sí. Evaluación voraz con 2 millones de manos por semilla y 5 semillas; ganancia en unidades por mano (media $\pm$ desviación entre semillas).}
+\caption{Ningún agente gana al casino; los dos Hi-Lo sí. Evaluación voraz con 2 millones de manos por semilla y 5 semillas; ganancia en unidades por mano (media $\pm$ desviación entre semillas); peor racha en unidades.}
 \label{tab:final}
 \small
 \setlength{\tabcolsep}{3.5pt}
@@ -144,7 +144,7 @@ Hi-Lo todo o nada & $+0{,}038 \pm 0{,}006$ & $+0{,}57$ & 43,3 & 6,63 & 9.520 & -
 
 \textbf{Pero no ganan.} Todos quedan por debajo de la estrategia básica ($-0{,}009$) y lejos de los Hi-Lo, que sí ganan ($+0{,}025$ y $+0{,}038$). El motivo directo está en la figura~\ref{fig:apuesta}: los agentes apuestan 1 con casi cualquier contador, y los Hi-Lo suben la apuesta desde $+1$ o $+2$.
 
-\textbf{Double Q-learning es el mejor, aunque por poco:} en media su ventaja sobre Q-learning (0,003) es menor que la desviación entre semillas, pero pierde menos en 4 de las 5 semillas, pierde menos mientras aprende y llega antes al umbral (13,2 millones de manos, frente a 15,0 de Q-learning). Es también el único en el que alguna semilla sube la apuesta (una de las 5, con apuesta media 2,4). \textbf{SARSA y Q-learning acaban empatados} en evaluación (la diferencia es menor que la desviación entre semillas), pero \textbf{mientras aprende SARSA pierde mucho menos}: $-0{,}50$ por mano frente a $-0{,}68$, con la misma diferencia en las 5 semillas. En la figura~\ref{fig:curvas} va por encima al principio, cuando $\varepsilon$ es alto. \textbf{El contador no aporta nada:} sin verlo (ablation), Q-learning queda igual ($-0{,}030$ frente a $-0{,}029$).
+\textbf{Double Q-learning es el mejor, aunque por poco:} en media su ventaja sobre Q-learning (0,003) es menor que la desviación entre semillas, pero pierde menos en 4 de las 5 semillas, pierde menos mientras aprende y llega antes al umbral (13,2 millones de manos, frente a 15,0 de Q-learning). Es también el único en el que alguna semilla sube la apuesta (una de las 5, con apuesta media 2,4). \textbf{SARSA y Q-learning acaban empatados} en evaluación (la diferencia es menor que la desviación entre semillas), pero \textbf{mientras aprende SARSA pierde mucho menos}: $-0{,}50$ por mano frente a $-0{,}68$, con la misma diferencia en las 5 semillas. \textbf{El contador no aporta nada:} sin verlo (ablation), Q-learning queda igual ($-0{,}030$ frente a $-0{,}029$).
 
 \begin{figure}[t]
 \centering
@@ -160,7 +160,7 @@ Hi-Lo todo o nada & $+0{,}038 \pm 0{,}006$ & $+0{,}57$ & 43,3 & 6,63 & 9.520 & -
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.66\textwidth]{politica_apuesta}
-\caption{Los agentes apuestan 1 con cualquier contador; los Hi-Lo suben la apuesta desde $+1$ o $+2$. Mediana de 5 semillas (puntos claros: cada semilla). Se usan los 8 intervalos de los Hi-Lo, y cada uno toma la apuesta del intervalo del agente que lo contiene.}
+\caption{Los agentes apuestan 1 con casi cualquier contador; los Hi-Lo suben la apuesta desde $+1$ o $+2$. Mediana de 5 semillas (puntos claros: cada semilla). Se usan los 8 intervalos de los Hi-Lo, y cada uno toma la apuesta del intervalo del agente que lo contiene.}
 \label{fig:apuesta}
 \end{figure}
 
@@ -188,9 +188,9 @@ Double Q-learning & $-0{,}038$ & $-0{,}023$ & $-0{,}007$ & $\mathbf{+0{,}010}$ \
 \end{tabular}
 \end{table}
 
-\textbf{Ablation y maldición de la dimensionalidad.} En la configuración principal el contador ni ayuda ni perjudica, porque el agente no juega lo bastante bien para aprovecharlo. En una primera ejecución con 8 intervalos ($\alpha = 0{,}01$, 3 millones de manos), el agente \emph{sin} contador ganaba claramente al que lo tenía ($-0{,}022$ frente a $-0{,}037$): con 8 intervalos la tabla es mucho mayor y cada casilla se visita menos. Más información en el estado no sirve si no hay datos para aprenderla; por eso el barrido prefiere 4 intervalos.
+\textbf{Ablation y maldición de la dimensionalidad.} En la configuración principal el contador ni ayuda ni perjudica, porque el agente no juega lo bastante bien para aprovecharlo. En una primera ejecución con 8 intervalos ($\alpha = 0{,}01$, 3 millones de manos), el agente \emph{sin} contador perdía bastante menos que el que lo tenía ($-0{,}022$ frente a $-0{,}037$), sobre todo por 2 semillas con contador que subían la apuesta. Explicación probable: con 8 intervalos la tabla es mucho mayor y cada casilla se visita menos. Más información en el estado no sirve si no hay datos para aprenderla; por eso el barrido prefiere 4 intervalos.
 
-\textbf{On-policy frente a off-policy.} Lo que diferencia a SARSA es cuánto pierde \emph{mientras aprende}: tiene en cuenta que después puede equivocarse explorando y juega con más prudencia cuando $\varepsilon$ es alto. Q-learning valora cada jugada como si después fuera a jugar perfecto, y paga sus errores de exploración. Al final, con $\varepsilon = 0{,}01$, la política que sigue SARSA es casi la voraz y los dos aprenden prácticamente lo mismo. Double Q-learning también pierde menos mientras aprende ($-0{,}55$) sin ser on-policy; podría deberse a que no infla los valores, pero no se ha medido la sobreestimación directamente.
+\textbf{On-policy frente a off-policy.} Lo que diferencia a SARSA es cuánto pierde \emph{mientras aprende}: tiene en cuenta que después puede equivocarse explorando, y con una apuesta grande esos errores cuestan más. Q-learning valora cada jugada como si después fuera a jugar perfecto. En un entrenamiento corto de comprobación (2 millones de manos, 3 semillas; \texttt{apuesta\_mientras\_aprende.py}), SARSA apuesta de media 3,05 y Q-learning 3,75, con casi la misma pérdida por unidad apostada ($-0{,}19$ y $-0{,}20$): SARSA es más prudente sobre todo \textbf{apostando menos}. Al final ($\varepsilon = 0{,}01$) los dos aprenden prácticamente lo mismo. Double Q-learning también pierde menos mientras aprende ($-0{,}55$) sin ser on-policy, y por lo mismo: apuesta menos (3,08); podría deberse a que no infla el valor de las apuestas grandes, pero no se ha medido la sobreestimación directamente.
 
 \textbf{Prueba complementaria: $\alpha$ decreciente}\novisto{}, propuesta por la IA (apartado~8). Con $\alpha$ fijo, cada mano mueve el valor un 3\,\%, así que la tabla no llega a asentarse y no distingue las jugadas más igualadas (con $\alpha$ constante, los valores siguen cambiando con los últimos resultados; \cite{sutton}, apartado 2.5). Bajando $\alpha$ de 0,03 a 0,001, igual que $\varepsilon$, y con 60 millones de manos, los tres agentes coinciden con la estrategia básica en el 89--91\,\% de las casillas y casi la igualan: de $-0{,}011$ a $-0{,}012$ por mano (anexo, figura~\ref{fig:alfa}). \textbf{Cautela:} casi siempre apuestan 1 (solo 2 semillas de Q-learning suben algo con contador entre 2 y 5); jugar mejor no basta para que aprendan a apostar.
 
@@ -203,14 +203,14 @@ Double Q-learning & $-0{,}038$ & $-0{,}023$ & $-0{,}007$ & $\mathbf{+0{,}010}$ \
 % ---------------------------------------------------------------- 7
 \section{Conclusiones}
 \begin{itemize}[leftmargin=*]
-\item \textbf{El agente aprende a jugar, pero no a contar.} Llega a jugar de forma parecida a la estrategia básica (alrededor del 80\,\% de las jugadas con $\alpha$ fijo y del 90\,\% con $\alpha$ decreciente), pero no sube la apuesta con el contador y no gana al casino. Las estrategias Hi-Lo programadas a mano sí ganan en el mismo entorno.
+\item \textbf{El agente aprende a jugar, pero no a contar.} Llega a jugar de forma parecida a la estrategia básica (alrededor del 80\,\% de las casillas con $\alpha$ fijo y del 90\,\% con $\alpha$ decreciente), pero no sube la apuesta con el contador y no gana al casino. Las estrategias Hi-Lo programadas a mano sí ganan en el mismo entorno.
 \item \textbf{La ventaja del conteo es demasiado pequeña para aprenderla así.} Aparece en pocas manos: jugar un poco peor que la estrategia básica basta para perderla, y aprender que compensa apostar fuerte exige muchísimas manos de situaciones raras y con resultados muy ruidosos.
-\item \textbf{Double Q-learning es el mejor método, por poco} (mejor en 4 de las 5 semillas y mayor eficiencia de muestras). SARSA pierde menos mientras aprende, pero acaba igual que Q-learning. Con 4 intervalos el contador no aporta nada al agente, y con 8 incluso perjudica.
+\item \textbf{Double Q-learning es el mejor método, por poco} (mejor en 4 de las 5 semillas y mayor eficiencia de muestras). SARSA pierde menos mientras aprende, pero acaba igual que Q-learning. Con 4 intervalos el contador no aporta nada al agente, y en una primera prueba con 8 intervalos salió peor que sin él.
 \end{itemize}
 
 % ---------------------------------------------------------------- 8
 \section{Declaración de uso de IA}
-Se ha usado Claude Opus 5.5 (Anthropic, 2026), con Claude Code, en noviembre y diciembre de 2026, para el código (entorno, agentes, experimentos y figuras), parte del análisis de los resultados y el estudio de la teoría. También ayudó en la redacción de esta memoria y aportó algunas ideas, que se contrastaron antes de incorporarlas. Ninguna cifra se dio por buena sin cotejarla con los resultados guardados en el repositorio, y cada método se contrastó con los apuntes de la asignatura o con la fuente citada. Esa revisión corrigió o descartó (1) unas mejoras propuestas para que el agente ganara, que no lo consiguieron y se descartaron; (2) el $\alpha$ decreciente, propuesto por la IA y fuera del temario, que queda solo como prueba complementaria; y (3) en la redacción, frases que no coincidían con los resultados (cuánto mejoraba la tabla compartida y qué semilla subía la apuesta). Lección: la IA acelera, pero propone cosas fuera del temario y frases que hay que comprobar; solo sirve si se revisa.
+Se ha usado Claude Opus 5.5 (Anthropic, 2026), con Claude Code, en noviembre y diciembre de 2026, para el código (entorno, agentes, experimentos y figuras), parte del análisis de los resultados y el estudio de la teoría. También ayudó en la redacción de esta memoria y aportó algunas ideas, que se contrastaron antes de incorporarlas. Ninguna cifra se dio por buena sin cotejarla con los resultados guardados en el repositorio, y cada método se contrastó con los apuntes de la asignatura o con la fuente citada. Esa revisión corrigió o descartó (1) unas mejoras propuestas para que el agente ganara, que no lo consiguieron y se descartaron; (2) el $\alpha$ decreciente, propuesto por la IA y fuera del temario, que queda solo como prueba complementaria; y (3) en la redacción, frases que no coincidían con los resultados. Lección: la IA acelera, pero solo sirve si se comprueba lo que propone.
 
 % ---------------------------------------------------------------- REFERENCIAS
 {\small
@@ -219,6 +219,7 @@ Se ha usado Claude Opus 5.5 (Anthropic, 2026), con Claude Code, en noviembre y d
 \bibitem{sutton} R.~S. Sutton y A.~G. Barto. \emph{Reinforcement Learning: An Introduction}, 2.ª ed. MIT Press, 2018.
 \bibitem{vanhasselt} H.~van Hasselt. Double Q-learning. En \emph{Advances in Neural Information Processing Systems 23 (NIPS 2010)}, 2010.
 \bibitem{thorp} E.~O. Thorp. \emph{Beat the Dealer: A Winning Strategy for the Game of Twenty-One}, ed. revisada. Vintage Books, 1966.
+\bibitem{wizard} Wizard of Odds. 4-Deck to 8-Deck Blackjack Strategy. \url{https://wizardofodds.com/games/blackjack/strategy/4-decks/}
 \bibitem{gymnasium} M.~Towers et al. Gymnasium. 2024. \url{https://gymnasium.farama.org/}
 \end{thebibliography}}
 
